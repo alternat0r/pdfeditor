@@ -6,10 +6,10 @@ Use pdfeditor to add notes, sign a PDF by hand, or combine several PDFs into one
 
 ## Get started
 
-Open `pdfeditor.html` in Chrome. If you downloaded the source code from GitHub, [build the app first](#build-the-app).
+Open [pdfeditor](https://alternat0r.github.io/pdfeditor/) in your browser. You don't need to install anything. To work without internet access, [download the offline app](#use-it-offline).
 
 1. Click **Open PDF files** or drag a PDF into the editor.
-2. Choose a tool. For example, select **Text**, click where you want a note, and type it.
+2. Select **Text**, click anywhere on the page and type your note. Press **Enter** or click elsewhere to add it. Press **Esc** to cancel.
 3. Click **Save PDF** to download an edited copy. Your original file stays unchanged.
 
 **Save before you close or refresh the tab.** The editor does not save your work automatically.
@@ -24,13 +24,19 @@ A dot next to the file name means you have unsaved changes. **Save PDF** downloa
 
 Scroll through the thumbnails on the left and click a page to edit it. The current page has a highlighted border. Use the **Page thumbnails** button at the start of the toolbar to hide or show the list. On small screens, the list starts closed.
 
-## Browse five pages at a time
+### Browse five pages at a time
 
 Click **5-page view** to see a group of pages. Use the arrows to move to the next or previous five. Click a preview to edit that page. Each tab remembers its view.
 
-Use **+** or **−** to zoom in or out. You can also type a percentage from 10 to 500 and press Enter. Click **Fit width** to return to the default view.
+## Zoom and dark mode
+
+While editing a single page, use **+** or **−** to zoom in or out. For a specific size, type a percentage from 10 to 500 in the zoom box and press **Enter**. Click **Fit width** to return to the default view.
+
+The editor starts with your device's light or dark theme. Click the moon or sun in the top right to switch. The browser remembers your choice. The theme doesn't change the colors in your PDF.
 
 ## Common tasks
+
+Hover over a toolbar icon to see its name. On a small screen, swipe the toolbar sideways to see more tools.
 
 | Task | How to do it |
 | --- | --- |
@@ -45,7 +51,11 @@ You can also rotate or delete the selected page. Use **Undo** to reverse a chang
 
 ## Use it offline
 
-If you're using the web version, click **Download offline app** and keep `pdfeditor.html`. That file contains the whole editor. You can copy it to another computer and open it in Chrome without an internet connection.
+1. Open the [web version](https://alternat0r.github.io/pdfeditor/) while you're online.
+2. Click **Download offline app** in the top right. Save `pdfeditor.html`.
+3. Open that file in Chrome whenever you want to edit a PDF offline.
+
+The whole editor fits in one file. You can copy it to another computer. To get a newer version, download the file again.
 
 ## Before you share a PDF
 

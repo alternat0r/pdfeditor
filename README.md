@@ -26,6 +26,12 @@ Open [pdfeditor](https://alternat0r.github.io/pdfeditor/) in your browser. You d
 
 If you press F5, Ctrl+R or Cmd+R with a PDF open, the editor asks before refreshing when the browser allows it. Choose **Keep editing** or press Esc to stay. The browser's own refresh button may show its standard warning instead if you have unsaved changes.
 
+## Open a password-protected PDF
+
+Open the file as usual. If it needs a password, enter it and choose **Open PDF**. You can retry or cancel without closing your other tabs. The editor checks the password locally and does not save it in the recent files list.
+
+PDFs with restricted permissions open in view-only mode. For editable protected files, the editor keeps the password in memory while the document is open. Saved and shared copies require the same password. Open protected files in separate tabs rather than using **Append PDF**.
+
 ## Edit existing PDF text
 
 1. Choose **Edit text**. Blue outlines show the text you can select.
@@ -146,13 +152,13 @@ The whole editor fits in one file. You can copy it to another computer. To get a
 2. Choose **PDF**, **ZIP archive** or **Password-protected ZIP**. For a protected ZIP, enter the same password twice. Use at least 12 characters.
 3. Click **Prepare file**. Choose **Share** to pick an app on your device, or **Download** to attach the file yourself. Some browsers only support downloading, especially for ZIP files.
 
-The editor prepares files locally. It does not create a public link or send a file until you choose where to share it. Password-protected archives use AES-256. Send the password separately. The recipient needs an app that can open AES ZIP files, such as 7-Zip. The extracted PDF itself has no password.
+The editor prepares files locally. It does not create a public link or send a file until you choose where to share it. Password-protected archives use AES-256. Send the password separately. The recipient needs an app that can open AES ZIP files, such as 7-Zip. Any PDF password is separate from the ZIP password.
 
 ## Before you share a PDF
 
 - **Add text** saves characters supported by Helvetica as selectable PDF text. Other characters, sticky notes and drawings are saved as images.
 - **Drawing over private information does not remove it.** Use a dedicated redaction tool to remove sensitive text.
-- The editor can't open password-protected PDFs.
+- Certificate-based encryption and some custom security methods are not supported.
 - Check the saved copy before sharing it. Bookmarks and advanced form behavior may not carry over. Editing a digitally signed PDF can invalidate its signature.
 
 ## Build the app

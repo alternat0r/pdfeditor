@@ -807,6 +807,17 @@ body:has(#link.active) #msg {
     display: none;
   }
 }
+#passwordDialog{width:min(400px,94vw);background:var(--paper);color:var(--text);border-radius:16px;border:1px solid var(--edge);padding:22px}
+#passwordDialog::backdrop{background:#07181e88}
+#passwordForm{display:grid;gap:10px;overflow-wrap:anywhere}
+#passwordForm h2{font-size:20px;margin:0}
+#passwordForm label{display:flex;gap:7px;align-items:center;margin-top:8px}
+#pdfPassword{width:100%;cursor:text;font-size:16px}
+#passwordError{color:var(--danger)}#passwordError:empty{display:none}
+#passwordForm footer{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+#passwordOpen{background:var(--accent);color:var(--on)}
+#editor.readOnly :is(#editingTools,#formsTools,#allTools,#pan),#editor.readOnly nav button:not(#overview,#prevGroup,#nextGroup,#togglePages),#editor.readOnly #commonTools :is(#undo,#redo,#color,#size){display:none!important}
+body:has(#editor.readOnly) #msg{color:var(--muted);font-size:13px}
 #refreshDialog {
   width: min(440px, 94vw);
   max-height: 90dvh;

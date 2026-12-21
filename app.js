@@ -1,4 +1,5 @@
 import "./ui.js";
+import {openDocument} from './protected-pdf.js';
 import { setupShare, downloadFile } from "./share.js";
 import {
   readLinks,
@@ -40,8 +41,9 @@ let active,
   past = [],
   future = [];
 const state = () => ({ list, at });
-function newTab(pages) {
+function newTab({pages,protect,readOnly}) {
   const tab = {
+    protect,readOnly,
     name: pages[0].name,
     list: pages,
     saved: pages,
@@ -49,7 +51,7 @@ function newTab(pages) {
     past: [],
     future: [],
     zoom: "Fit",
-    mode: matchMedia("(pointer: coarse), (max-width: 760px)").matches
+    mode: readOnly||matchMedia("(pointer: coarse), (max-width: 760px)").matches
       ? "Pan"
       : "Text",
     color: "#000000",
@@ -261,9 +263,10 @@ function update(fields) {
   change(list.map((p, i) => (i === at ? { ...p, ...fields } : p)));
 }
 $("rotate").onclick = () => update({ angle: (list[at].angle + 90) % 360 });
-const loadView = (data) =>
+const loadView = (data,password) =>
   getDocument({
     data,
+    password,
     isEvalSupported: false,
     useWasm: false,
     useWorkerFetch: false,
@@ -381,32 +384,37 @@ $("image").onchange = async (e) => {
 };
 async function open(files, target) {
   if (busy || !files.length) return;
+  if(target?.readOnly)return;
   busy = true;
   $("msg").textContent = "Opening…";
   try {
     const groups = [];
     for (const f of files) {
       const added = [];
-      const bytes = new Uint8Array(await f.arrayBuffer()),
-        src = await PDFDocument.load(bytes),
-        view = await loadView(bytes.slice());
-      src.getPages().forEach((page, n) =>
+      const opened=await openDocument(f,loadView);
+      if(!opened)continue;
+      const {src,view,protect,readOnly}=opened;
+      if(target&&(protect||readOnly)){
+        $('msg').textContent='Open protected PDFs in their own tabs instead of appending them.';return;
+      }
+      for(let n=0;n<view.numPages;n++){
         added.push({
           src,
           view,
           n,
-          angle: page.getRotation().angle,
+          angle: src?src.getPage(n).getRotation().angle:(await view.getPage(n+1)).rotate,
           uid: Symbol(),
           marks: [],
           name: f.name,
-        }),
-      );
+        });
+      }
       if (!added.length) throw Error();
-      readLinks(added);
-      groups.push(added);
+      if(src)readLinks(added);
+      groups.push({pages:added,protect,readOnly,file:f});
     }
+    if(!groups.length){$('msg').textContent='';return}
     if (!target) {
-      rememberFiles(files);
+      rememberFiles(groups.map(g=>g.file));
       activate(groups.map(newTab)[0]);
       return;
     }
@@ -416,11 +424,11 @@ async function open(files, target) {
     }
     activate(target);
     $("inlineText")?.blur();
-    change([...list, ...groups.flat()], list.length);
+    change([...list, ...groups.flatMap(g=>g.pages)], list.length);
   } catch (e) {
     console.error(e);
     $("msg").textContent =
-      "Cannot open selection. Choose valid, unencrypted PDFs.";
+      "Cannot open this PDF. It may be damaged or use an unsupported security method.";
   } finally {
     busy = false;
   }
@@ -665,7 +673,11 @@ async function render() {
   let page = list[at];
   $("msg").textContent = "";
   $("welcome").hidden = true;
-  $("editor").hidden = $("save").hidden = $("share").hidden = false;
+  $("editor").hidden=false;
+  $('editor').classList.toggle('readOnly',!!active.readOnly);
+  $("save").hidden = $("share").hidden = !!active.readOnly;
+  if(active.readOnly)$('msg').textContent='Protected PDF · View only';
+  else if(active.protect)$('msg').textContent='Protected PDF · Saved and shared copies require the same password.';
   $("name").textContent = page.name;
   $("pages").replaceChildren(
     ...list.map((_, i) => new Option(`Page ${i + 1} of ${list.length}`, i)),
@@ -1078,7 +1090,9 @@ async function render() {
     }
   }
 }
-async function exportPdf(pages) {
+async function exportPdf(pages,tab=active) {
+  if(tab.readOnly)throw Error('This PDF is view only.');
+  const protect=tab.protect;
   const out = await PDFDocument.create();
   let font;
   const copied = await copyWithForms(out, pages);
@@ -1144,9 +1158,10 @@ async function exportPdf(pages) {
     }
     await flush(p.links?.some((l) => l.label));
   }
-  return out.save();
+  const result=await out.save();
+  return protect?protect(result):result;
 }
-setupShare(() => ({ pages: list, name: active.name }), exportPdf);
+setupShare(() => ({ pages: list, name: active.name, tab:active }), exportPdf);
 async function save(pages) {
   const tab = active,
     full = pages === list;

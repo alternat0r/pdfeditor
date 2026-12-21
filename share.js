@@ -60,7 +60,7 @@ export function setupShare(snapshot, exportPdf) {
     if (!current.pages.length) return;
     format.value = "pdf";
     reset();
-    $("shareName").textContent = current.name;
+    $("shareName").textContent = current.name + (current.tab.protect?' · PDF password required':'');
     dialog.showModal();
   };
   $("closeShare").onclick = () => dialog.close();
@@ -92,7 +92,7 @@ export function setupShare(snapshot, exportPdf) {
       current.name,
       format.value,
       protectedZip ? password.value : undefined,
-      exportPdf,
+      ((tab)=>pages=>exportPdf(pages,tab))(current.tab),
     );
     password.value = confirm.value = "";
     $("zipFields").hidden = true;

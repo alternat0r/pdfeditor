@@ -5,7 +5,7 @@ import { PDFDocument } from "pdf-lib";
 
 let ready;
 const cache = new WeakMap();
-function engine() {
+export function engine() {
   return (ready ??= init({ wasmBinary }).then((m) => {
     m.PDFiumExt_Init();
     return m;

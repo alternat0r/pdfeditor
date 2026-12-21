@@ -124,12 +124,67 @@ function closeTab(tab) {
   tab.row.remove();
   if (tab === active) activate(tabs[i] ?? tabs[i - 1]);
 }
+const refreshDialog = $("refreshDialog");
+function hasDraft() {
+  return !!document.querySelector(
+    "#inlineText,#editExisting,#fieldDialog[open],#linkDialog[open]",
+  );
+}
+let approvedReload = false;
 window.addEventListener("beforeunload", (e) => {
-  if (tabs.some(dirty) || $("inlineText")?.value.trim() || $("editExisting")) {
+  if (approvedReload) {
+    approvedReload = false;
+    return;
+  }
+  if (tabs.some(dirty) || hasDraft()) {
     e.preventDefault();
     e.returnValue = true;
   }
 });
+// Browser chrome can only use beforeunload. Handle cancellable keyboard shortcuts here.
+window.addEventListener(
+  "keydown",
+  (e) => {
+    if (!tabs.length || e.isComposing || e.altKey || !e.cancelable) return;
+    if (
+      e.key !== "F5" &&
+      !(
+        (e.ctrlKey || e.metaKey) &&
+        (e.key.toLowerCase() === "r" || e.code === "KeyR")
+      )
+    )
+      return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat || refreshDialog.open) return;
+    const unsaved = tabs.filter(
+      (tab) => dirty(tab) || (tab === active && hasDraft()),
+    );
+    $("refreshMessage").textContent = unsaved.length
+      ? "Refreshing closes all open PDFs. You’ll lose unsaved changes in:"
+      : "Refreshing will close all open PDFs. Your original files won’t change.";
+    $("refreshList").replaceChildren(
+      ...unsaved.map((tab) => {
+        const item = document.createElement("li");
+        item.textContent = tab.title;
+        return item;
+      }),
+    );
+
+    refreshDialog.showModal();
+    $("stay").focus();
+  },
+  true,
+);
+$("stay").onclick = () => refreshDialog.close();
+$("refreshNow").onclick = () => {
+  approvedReload = true;
+  location.reload();
+  setTimeout(() => {
+    approvedReload = false;
+    if (refreshDialog.open) refreshDialog.close();
+  }, 1500);
+};
 function change(next, index = at, refresh = render) {
   if (list.length) past.push(state());
   future.length = 0;
@@ -747,6 +802,7 @@ async function render() {
         }
       };
       field.onblur = () => {
+        if (refreshDialog.open) return;
         remove.remove();
         grip.remove();
         field.remove();

@@ -24,6 +24,8 @@ Open [pdfeditor](https://alternat0r.github.io/pdfeditor/) in your browser. You d
 
 **Save before you close or refresh the tab.** The editor does not save your work automatically.
 
+If you press F5, Ctrl+R or Cmd+R with a PDF open, the editor asks before refreshing when the browser allows it. Choose **Keep editing** or press Esc to stay. The browser's own refresh button may show its standard warning instead if you have unsaved changes.
+
 ## Edit existing PDF text
 
 1. Choose **Edit text**. Blue outlines show the text you can select.

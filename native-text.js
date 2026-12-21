@@ -203,7 +203,12 @@ export async function mountTextEditor(paper, page, vp, loadView, commit) {
         form.innerHTML =
           '<input id="editExisting" aria-label="Edit original PDF text" autocomplete="off"><button type="submit">Apply</button><button type="button" class="fallback">Use Helvetica</button><button type="button" class="cancel">Cancel</button>';
         const guard = (e) => {
-          if (form.contains(e.target) || !form.isConnected) return;
+          if (
+            form.contains(e.target) ||
+            !form.isConnected ||
+            e.target.closest("#refreshDialog")
+          )
+            return;
           if (e.target.closest("button,select,input,a,.thumb")) {
             e.preventDefault();
             e.stopPropagation();

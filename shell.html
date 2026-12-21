@@ -6,6 +6,19 @@
   /><title>pdfeditor</title>
 
   <!--theme-->
+  <dialog
+    id="refreshDialog"
+    aria-labelledby="refreshTitle"
+    aria-describedby="refreshMessage"
+  >
+    <h2 id="refreshTitle">Refresh the editor?</h2>
+    <p id="refreshMessage"></p>
+    <ul id="refreshList"></ul>
+    <footer>
+      <button id="stay" autofocus>Keep editing</button
+      ><button id="refreshNow">Refresh anyway</button>
+    </footer>
+  </dialog>
   <header>
     <strong>pdfeditor</strong><small id="name"></small
     ><a href="./index.html" download="pdfeditor.html" id="offline"

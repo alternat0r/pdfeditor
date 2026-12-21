@@ -807,6 +807,56 @@ body:has(#link.active) #msg {
     display: none;
   }
 }
+#refreshDialog {
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+  padding: 24px;
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 14px 48px #0003;
+}
+#refreshDialog::backdrop {
+  background: #061a2180;
+}
+#refreshDialog h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+}
+#refreshDialog p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+#refreshList {
+  max-height: 28vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 8px 12px 8px 30px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+#refreshList:empty {
+  display: none;
+}
+#refreshDialog footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+#refreshDialog button {
+  flex: 1;
+  white-space: nowrap;
+}
+#stay {
+  background: var(--accent);
+  color: var(--on);
+}
+#refreshNow {
+  color: var(--danger);
+  border-color: var(--edge);
+}
 #moveDraft {
   position: absolute;
   z-index: 1;

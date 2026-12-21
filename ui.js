@@ -2,6 +2,8 @@ import "./tooltips.js";
 import {
   createElement,
   FilePenLine,
+  RefreshCw,
+  Undo,
   Share2,
   Package,
   Link2,
@@ -60,6 +62,8 @@ const el = (s) => document.querySelector(s);
 const svg = (icon) => createElement(icon, { "aria-hidden": "true" });
 for (const [selector, icon] of Object.entries({
   strong: FilePenLine,
+  "#stay": Undo,
+  "#refreshNow": RefreshCw,
   "#offline": Download,
   "#save": Save,
   "#share": Share2,

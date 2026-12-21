@@ -18,7 +18,7 @@ const help = {
   save: "Download a copy of the current PDF",
   offline: "Download the editor for offline use",
   blank: "Insert a blank page after this page",
-  append: "Add PDFs to the end of this document",
+  append: "Add PDFs or images to the end of this document",
   rotate: "Rotate this page 90° clockwise",
   remove: "Delete the current page",
   split: "Download just this page",
@@ -103,7 +103,8 @@ function show(button) {
       ) + "px";
   }, 320);
 }
-const control = (e) => e.target.closest?.("button:not(.pdf-run),a#offline");
+const control = (e) =>
+  e.target.closest?.('button:not(.pdf-run, [role="menuitem"]),a#offline');
 document.addEventListener(
   "pointerover",
   (e) => {

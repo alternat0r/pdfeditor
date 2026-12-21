@@ -145,6 +145,7 @@ for (const [selector, icon] of Object.entries({
   "#redo": Redo2,
 }))
   el(selector).prepend(svg(icon));
+el("#aboutDialog a").prepend(svg(CornerDownRight));
 el("strong").after(el(".documents"));
 const toolbar = el("#editor"),
   menu = el("#allTools");

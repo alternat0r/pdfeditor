@@ -1,4 +1,6 @@
 import "./ui.js";
+import "./menu.js";
+import { isImage, imageToPdf } from "./image-page.js";
 import {openDocument} from './protected-pdf.js';
 import { setupShare, downloadFile } from "./share.js";
 import {
@@ -391,7 +393,7 @@ async function open(files, target) {
     const groups = [];
     for (const f of files) {
       const added = [];
-      const opened=await openDocument(f,loadView);
+      const opened=await openDocument(target&&isImage(f)?await imageToPdf(f):f,loadView);
       if(!opened)continue;
       const {src,view,protect,readOnly}=opened;
       if(target&&(protect||readOnly)){
@@ -428,7 +430,9 @@ async function open(files, target) {
   } catch (e) {
     console.error(e);
     $("msg").textContent =
-      "Cannot open this PDF. It may be damaged or use an unsupported security method.";
+      target
+        ? "Cannot merge these files. Use valid PDF, PNG or JPEG files."
+        : "Cannot open this PDF. It may be damaged or use an unsupported security method.";
   } finally {
     busy = false;
   }

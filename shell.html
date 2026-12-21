@@ -59,6 +59,20 @@
       Save PDF
     </button>
   </header>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">About pdfeditor</h2>
+    <p>View, edit, sign and merge PDF files in your browser.</p>
+    <p>Your files stay on this device. Nothing is uploaded.</p>
+    <p>
+      <a
+        href="https://github.com/alternat0r/pdfeditor"
+        target="_blank"
+        rel="noopener"
+        >Source code and help on GitHub</a
+      >
+    </p>
+    <button id="closeAbout">Close</button>
+  </dialog>
   <dialog id="installDialog" aria-labelledby="installTitle">
     <h2 id="installTitle">Install pdfeditor</h2>
     <button id="installApp" hidden>Install app</button>
@@ -123,7 +137,7 @@
       id="appendFiles"
       hidden
       multiple
-      accept="application/pdf"
+      accept="application/pdf,image/png,image/jpeg"
     />
     <div class="documents">
       <div id="tabs" role="group" aria-label="Open documents"></div>
@@ -141,7 +155,7 @@
       ><button id="nextGroup" hidden>Next 5</button>
       <button id="blank">Insert blank page</button
       ><button id="find">Find &amp; replace</button
-      ><button id="append">Append PDF</button
+      ><button id="append">Merge file</button
       ><select id="pages" aria-label="Page"></select
       ><button id="left">Move earlier</button
       ><button id="right">Move later</button><button id="rotate">Rotate</button

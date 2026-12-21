@@ -30,7 +30,7 @@ If you press F5, Ctrl+R or Cmd+R with a PDF open, the editor asks before refresh
 
 Open the file as usual. If it needs a password, enter it and choose **Open PDF**. You can retry or cancel without closing your other tabs. The editor checks the password locally and does not save it in the recent files list.
 
-PDFs with restricted permissions open in view-only mode. For editable protected files, the editor keeps the password in memory while the document is open. Saved and shared copies require the same password. Open protected files in separate tabs rather than using **Append PDF**.
+PDFs with restricted permissions open in view-only mode. For editable protected files, the editor keeps the password in memory while the document is open. Saved and shared copies require the same password. Open protected files in separate tabs rather than merging them.
 
 ## Edit existing PDF text
 
@@ -104,7 +104,8 @@ Hover over a toolbar icon to see its name. On a small screen, swipe the toolbar 
 | Position new text | Text starts in black. Drag the handle beside the text while typing, or press Enter and drag the text itself with **Add text** selected. |
 | Move text or a picture | Select **Move text or image** and drag the item. This works for added text, notes, pictures and reused signatures. |
 | Insert a blank page | Click **Insert blank page** to add a page after the current one. It matches the current page's size and orientation. |
-| Combine PDFs | Click **Append PDF** to add one or more files to the end of the current document. |
+| Combine PDFs and images | Choose **File > Merge PDF or image** (or **Merge file**) to add PDF, PNG or JPEG files to the end of the current document. Each image becomes one page. |
+| Find a command | The **File**, **Edit**, **View**, **Insert**, **Page** and **Help** menus list the available actions. |
 | Change the page order | Choose a page, then click **Move earlier** or **Move later**. |
 | Save one page as a PDF | Choose the page and click **Save this page**. |
 

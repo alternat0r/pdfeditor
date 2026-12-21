@@ -1,6 +1,9 @@
 import {
   createElement,
   FilePenLine,
+  LayoutGrid,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Moon,
   Sun,
@@ -26,6 +29,10 @@ for (const [selector, icon] of Object.entries({
   "#offline": Download,
   "#save": Save,
   "#start": FolderOpen,
+  "#newTab": FolderOpen,
+  "#overview": LayoutGrid,
+  "#prevGroup": ChevronLeft,
+  "#nextGroup": ChevronRight,
   "#append": FilePlus2,
   "#left": ArrowLeft,
   "#right": ArrowRight,
@@ -40,7 +47,15 @@ for (const [selector, icon] of Object.entries({
   "#redo": Redo2,
 }))
   el(selector).prepend(svg(icon));
-el("#start").onclick = el("#append").onclick = () => el("#files").click();
+el("strong").after(el(".documents"));
+for (const button of document.querySelectorAll(
+  "nav button,section button,#newTab",
+)) {
+  button.title = button.textContent.trim();
+  button.setAttribute("aria-label", button.title);
+}
+el("#start").onclick = el("#newTab").onclick = () => el("#files").click();
+el("#append").onclick = () => el("#appendFiles").click();
 el("#insert").onclick = () => el("#image").click();
 el("#offline").setAttribute("aria-label", "Download offline app");
 el("#offline").title = "Download offline app";

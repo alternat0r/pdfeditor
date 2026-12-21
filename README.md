@@ -12,6 +12,16 @@ Open `pdfeditor.html` in Chrome. If you downloaded the source code from GitHub, 
 
 **Save before you close or refresh the tab.** The editor does not save your work automatically.
 
+## Work with several PDFs
+
+Open several files at once or drop them into the editor. Each PDF opens in its own tab. Click **Open PDF** to add more tabs. Each tab keeps its own page, zoom, edits and undo history.
+
+A dot next to the file name means you have unsaved changes. **Save PDF** downloads only the current tab. Click the **×** next to a file name to close it.
+
+## Browse five pages at a time
+
+Click **5-page view** to see a group of pages. Use the arrows to move to the next or previous five. Click a preview to edit that page. Each tab remembers its view.
+
 ## Common tasks
 
 | Task | How to do it |
@@ -19,7 +29,7 @@ Open `pdfeditor.html` in Chrome. If you downloaded the source code from GitHub, 
 | Draw a signature | Select **Pen / Sign** and draw on the page. |
 | Highlight a passage | Select **Highlight** and drag across the text. |
 | Add a picture | Click **Image**, choose a PNG or JPEG, then drag a box on the page. |
-| Combine PDFs | Open several files at once, or click **+ Append PDF** to add another file at the end. |
+| Combine PDFs | Click **Append PDF** to add one or more files to the end of the current document. |
 | Change the page order | Choose a page, then click **Move earlier** or **Move later**. |
 | Save one page as a PDF | Choose the page and click **Save this page**. |
 

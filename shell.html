@@ -59,7 +59,22 @@
     >
   </article>
   <div id="editor" hidden>
+    <input
+      type="file"
+      id="appendFiles"
+      hidden
+      multiple
+      accept="application/pdf"
+    />
+    <div class="documents">
+      <div id="tabs" role="group" aria-label="Open documents"></div>
+      <button id="newTab">Open PDF</button>
+    </div>
     <nav>
+      <button id="overview" aria-pressed="false">5-page view</button>
+      <button id="prevGroup" hidden>Previous 5</button
+      ><span id="range" hidden></span
+      ><button id="nextGroup" hidden>Next 5</button>
       <button id="append">Append PDF</button
       ><select id="pages" aria-label="Page"></select
       ><button id="left">Move earlier</button

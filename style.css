@@ -1,3 +1,222 @@
+body:has(#editor[hidden]) .documents,
+#name {
+  display: none;
+}
+body:has(#editor:not([hidden])) header {
+  padding: 4px 12px;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+header .documents {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+}
+header .doc-tab {
+  font-size: 13px;
+  min-height: 33px;
+  padding: 4px 8px;
+}
+header #newTab,
+#editor button:not(.preview) {
+  min-height: 33px;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+body:has(#editor:not([hidden])) :is(#offline, #theme) span {
+  display: none;
+}
+#editor {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--edge);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#editor nav,
+#editor section {
+  flex: none;
+  flex-wrap: nowrap;
+  padding: 0;
+  gap: 3px;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  font-size: 13px;
+}
+#editor section {
+  padding-left: 8px;
+  border-left: 1px solid var(--edge);
+}
+#editor :is(input, select) {
+  min-height: 32px;
+  height: 32px;
+  padding: 3px 5px;
+}
+#editor center {
+  display: none;
+}
+body:has(#inlineText) #editor center,
+body:has(#insert.active) #editor center {
+  display: block;
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 2;
+  width: max-content;
+  max-width: 90vw;
+}
+#editor.overview section,
+#editor.overview nav button:not(#overview, #prevGroup, #nextGroup) {
+  display: none;
+}
+#editor #overview[aria-pressed="true"],
+.grid .preview[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#editor
+  :is(
+    #left,
+    #right,
+    #rotate,
+    #remove,
+    #split,
+    #undo,
+    #redo,
+    #prevGroup,
+    #nextGroup
+  ) {
+  font-size: 0;
+  gap: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 auto;
+  width: 96%;
+  max-width: 1900px;
+}
+.grid .preview {
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  padding: 10px;
+  min-height: 120px;
+}
+.grid .preview canvas {
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  touch-action: auto;
+  cursor: pointer;
+}
+@media (max-width: 1250px) {
+  #editor:not(.overview) :is(section button, #append) {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 960px) {
+  #editor:not(.overview) #overview,
+  header #newTab,
+  body:has(#editor:not([hidden])) strong {
+    font-size: 0;
+    gap: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  body:has(#editor:not([hidden])) header {
+    gap: 2px;
+    padding: 4px;
+  }
+  body:has(#editor:not([hidden])) strong {
+    display: none;
+  }
+  #editor #overview {
+    font-size: 0;
+    gap: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid .preview canvas {
+    max-height: 22vh;
+  }
+  header .doc-tab span {
+    max-width: 20vw;
+  }
+}
+.documents,
+#tabs,
+.document {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.documents {
+  padding: 6px 2%;
+  border-bottom: 1px solid var(--edge);
+}
+#tabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.document,
+#newTab {
+  flex: none;
+}
+.document {
+  gap: 0;
+  padding-right: 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.document:has([aria-pressed="true"]) {
+  color: var(--accent);
+  background: var(--paper);
+  border-color: var(--edge);
+  box-shadow: 0 2px 6px var(--shadow);
+}
+.doc-tab span {
+  max-width: min(200px, 32vw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.edited .doc-tab:after {
+  content: "";
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.close-tab {
+  min-height: 30px;
+  padding: 5px;
+}
+.close-tab svg {
+  width: 15px;
+  height: 15px;
+}
 .paper {
   position: relative;
   display: inline-block;

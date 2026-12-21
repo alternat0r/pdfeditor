@@ -44,13 +44,41 @@ try {
     mimeType: "application/pdf",
     buffer: Buffer.from(await doc.save()),
   };
-  await p.setInputFiles("#files", [file, file]);
+  await p.setInputFiles("#files", [file, { ...file, name: "second.pdf" }]);
+  await p.waitForSelector("#sheet");
+  assert.equal(await p.locator(".doc-tab").count(), 2);
+  await p.click("#rotate");
+  assert(
+    await p.evaluate(
+      () =>
+        document.querySelector("#editor").getBoundingClientRect().bottom < 108,
+    ),
+  );
+  await p.selectOption("#zoom", "1");
+  await p.locator(".doc-tab").nth(1).click();
+  assert(await p.isDisabled("#undo"));
+  assert.equal(await p.inputValue("#zoom"), "0");
+  await p.locator(".close-tab").first().click();
+  assert.equal(await p.locator(".doc-tab").count(), 2);
+  await p.locator(".doc-tab").first().click();
+  assert.equal(await p.inputValue("#zoom"), "1");
+  await p.click("#undo");
+  await p.locator(".close-tab").nth(1).click();
+  assert.equal(await p.locator(".doc-tab").count(), 1);
+  await p.selectOption("#zoom", "0");
+  await p.setInputFiles("#appendFiles", file);
+  await p.waitForSelector('#pages option[value="1"]', { state: "attached" });
+  await p.selectOption("#pages", "0");
+  await p.click("#undo");
+  assert(await p.isDisabled("#undo"));
+  await p.click("#redo");
+  await p.selectOption("#pages", "0");
   await p.waitForSelector("#sheet");
   await p.click("#sheet", { position: { x: 90, y: 280 } });
   assert.equal(await p.evaluate(() => document.activeElement.id), "inlineText");
   await p.keyboard.type("Cancel");
   await p.keyboard.press("Escape");
-  assert(await p.isDisabled("#undo"));
+  assert.equal(await p.locator("#inlineText").count(), 0);
   await p.click("#sheet", { position: { x: 90, y: 280 } });
   await p.keyboard.type("Reviewed");
   await p.keyboard.press("Enter");
@@ -68,7 +96,7 @@ try {
   );
   assert.deepEqual(requests, []);
   console.log("Offline export passed", data.length);
-  await p.setInputFiles("#files", { ...file, buffer: data });
+  await p.setInputFiles("#appendFiles", { ...file, buffer: data });
   await p.selectOption("#pages", "3");
   await p.waitForFunction(
     () =>
@@ -112,6 +140,36 @@ try {
     await web.reload();
     await web.setInputFiles("#files", file);
     await web.waitForSelector("#sheet");
+    const multi = await PDFDocument.create();
+    for (let i = 1; i <= 12; i++)
+      multi.addPage([300, 400]).drawText("Page " + i, { x: 40, y: 300 });
+    await web.setInputFiles("#files", {
+      ...file,
+      name: "book.pdf",
+      buffer: Buffer.from(await multi.save()),
+    });
+    await web.waitForSelector('.doc-tab:nth-child(1):has-text("book.pdf")');
+    await web.click("#overview");
+    await web.waitForFunction(
+      () => document.querySelectorAll(".preview canvas").length === 5,
+    );
+    assert(await web.isDisabled("#prevGroup"));
+    await web.click("#nextGroup");
+    assert.equal(await web.locator(".preview").first().innerText(), "Page 6");
+    await web.click("#nextGroup");
+    assert.equal(await web.locator(".preview").count(), 2);
+    assert(await web.isDisabled("#nextGroup"));
+    await web.locator(".doc-tab").first().click();
+    await web.waitForSelector("#sheet");
+    await web.locator(".doc-tab").last().click();
+    await web.click("#prevGroup");
+    await web.locator(".preview").last().click();
+    await web.waitForSelector("#sheet");
+    assert.equal(await web.inputValue("#pages"), "9");
+    await web.locator(".close-tab").last().click();
+    await web.locator(".close-tab").first().click();
+    await web.waitForSelector("#welcome");
+    console.log("Tab isolation and grouped previews passed");
     console.log("Single page and hosted offline reload passed");
   } finally {
     server.close();

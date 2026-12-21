@@ -1,4 +1,5 @@
 import "./ui.js";
+import { createElement, FileText, X } from "lucide";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees } from "pdf-lib";
@@ -13,13 +14,106 @@ let list = [],
   mode = "Text",
   picture,
   busy = false;
-const past = [],
-  future = [],
-  state = () => ({ list, at });
+const tabs = [];
+let active,
+  past = [],
+  future = [];
+const state = () => ({ list, at });
+function newTab(pages) {
+  const tab = {
+    name: pages[0].name,
+    list: pages,
+    saved: pages,
+    at: 0,
+    past: [],
+    future: [],
+    zoom: "0",
+    mode: "Text",
+    color: "#1457ae",
+    size: "18",
+  };
+  const row = document.createElement("div"),
+    button = document.createElement("button"),
+    close = document.createElement("button"),
+    label = document.createElement("span");
+  row.className = "document";
+  button.className = "doc-tab";
+  close.className = "close-tab";
+  tab.title = tab.name;
+  for (let i = 2; tabs.some((t) => t.title === tab.title); i++)
+    tab.title = `(${i}) ${tab.name}`;
+  label.textContent = button.title = tab.title;
+  button.append(createElement(FileText), label);
+  close.append(createElement(X));
+  close.setAttribute("aria-label", "Close " + tab.title);
+  close.title = "Close " + tab.title;
+  button.onclick = () => activate(tab);
+  close.onclick = () => closeTab(tab);
+  row.append(button, close);
+  $("tabs").append(row);
+  tabs.push(tab);
+  return Object.assign(tab, { row, button });
+}
+function dirty(tab) {
+  return tab.saved !== tab.list;
+}
+function markChanges(tab) {
+  tab.row.classList.toggle("edited", dirty(tab));
+}
+function activate(tab) {
+  if (tab === active) return;
+  $("inlineText")?.blur();
+  if (active)
+    Object.assign(active, {
+      at,
+      zoom: $("zoom").value,
+      mode,
+      picture,
+      color: $("color").value,
+      size: $("size").value,
+    });
+  active = tab;
+  for (const t of tabs)
+    t.button.setAttribute("aria-pressed", String(t === active));
+  if (!tab) {
+    version++;
+    list = [];
+    past = [];
+    future = [];
+    picture = null;
+    at = 0;
+    $("stage").replaceChildren();
+    $("editor").hidden = $("save").hidden = true;
+    $("welcome").hidden = false;
+    $("name").textContent = $("msg").textContent = "";
+    return;
+  }
+  ({ list, at, past, future, picture } = tab);
+  for (const key of ["zoom", "color", "size"]) $(key).value = tab[key];
+  select(tab.mode);
+  render();
+  tab.row.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function closeTab(tab) {
+  if (dirty(tab) && !confirm(`Close ${tab.title} and discard unsaved changes?`))
+    return;
+  const i = tabs.indexOf(tab);
+  tabs.splice(i, 1);
+  tab.row.remove();
+  if (tab === active) activate(tabs[i] ?? tabs[i - 1]);
+}
+window.addEventListener("beforeunload", (e) => {
+  if (tabs.some(dirty) || $("inlineText")?.value.trim()) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
 function change(next, index = at, refresh = render) {
   if (list.length) past.push(state());
   future.length = 0;
   list = next;
+  active.list = list;
+  markChanges(active);
   at = index;
   refresh();
 }
@@ -27,6 +121,8 @@ function history(from, to) {
   if (!from.length) return;
   to.push(state());
   ({ list, at } = from.pop());
+  active.list = list;
+  markChanges(active);
   render();
 }
 $("undo").onclick = () => history(past, future);
@@ -54,6 +150,7 @@ function update(fields) {
 $("rotate").onclick = () => update({ angle: (list[at].angle + 90) % 360 });
 function select(tool) {
   mode = tool;
+  $("insert").classList.toggle("active", tool === "Image");
   document
     .querySelectorAll("[data-mode]")
     .forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
@@ -68,21 +165,28 @@ document
   .querySelectorAll("[data-mode]")
   .forEach((b) => (b.onclick = () => select(b.dataset.mode)));
 $("image").onchange = async (e) => {
+  const target = active;
   try {
-    picture = await createImageBitmap(e.target.files[0]);
+    const loaded = await createImageBitmap(e.target.files[0]);
+    if (target !== active) {
+      loaded.close();
+      return;
+    }
+    picture = loaded;
     select("Image");
   } catch {
     $("msg").textContent = "Choose a valid PNG or JPEG.";
   }
   e.target.value = "";
 };
-async function open(files) {
+async function open(files, target) {
   if (busy || !files.length) return;
   busy = true;
   $("msg").textContent = "Opening…";
   try {
-    const added = [];
+    const groups = [];
     for (const f of files) {
+      const added = [];
       const bytes = new Uint8Array(await f.arrayBuffer()),
         src = await PDFDocument.load(bytes),
         view = await getDocument({
@@ -101,9 +205,20 @@ async function open(files) {
           name: f.name,
         }),
       );
+      if (!added.length) throw Error();
+      groups.push(added);
     }
-    if (!added.length) throw Error();
-    change([...list, ...added], list.length);
+    if (!target) {
+      activate(groups.map(newTab)[0]);
+      return;
+    }
+    if (!tabs.includes(target)) {
+      $("msg").textContent = "The destination tab was closed.";
+      return;
+    }
+    activate(target);
+    $("inlineText")?.blur();
+    change([...list, ...groups.flat()], list.length);
   } catch (e) {
     console.error(e);
     $("msg").textContent =
@@ -112,8 +227,8 @@ async function open(files) {
     busy = false;
   }
 }
-$("files").onchange = (e) => {
-  open([...e.target.files]);
+$("files").onchange = $("appendFiles").onchange = (e) => {
+  open([...e.target.files], e.target.id === "appendFiles" ? active : null);
   e.target.value = "";
 };
 window.ondragover = (e) => e.preventDefault();
@@ -167,6 +282,60 @@ function overlay(c, page, viewport, extra) {
     ctx.restore();
   }
 }
+const groupSize = 5;
+const groupStart = () => Math.floor(at / groupSize) * groupSize;
+$("overview").onclick = () => {
+  active.grid = !active.grid;
+  render();
+};
+for (const [key, d] of [
+  ["prevGroup", -1],
+  ["nextGroup", 1],
+])
+  $(key).onclick = () => {
+    at = groupStart() + d * groupSize;
+    render();
+  };
+async function showGroup(id) {
+  const start = groupStart(),
+    end = Math.min(start + groupSize, list.length);
+  $("prevGroup").disabled = start === 0;
+  $("nextGroup").disabled = end === list.length;
+  $("range").textContent = `${start + 1}–${end} / ${list.length}`;
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  $("stage").append(grid);
+  await Promise.all(
+    list.slice(start, end).map(async (page, i) => {
+      const index = start + i,
+        button = document.createElement("button");
+      button.className = "preview";
+      button.textContent = `Page ${index + 1}`;
+      button.setAttribute("aria-pressed", String(index === at));
+      button.onclick = () => {
+        if (id !== version) return;
+        at = index;
+        active.grid = false;
+        render();
+      };
+      grid.append(button);
+      const pdf = await page.view.getPage(page.n + 1);
+      if (id !== version) return;
+      const vp = pdf.getViewport({ scale: 1, rotation: page.angle });
+      const scale = Math.min(620 / vp.width, 920 / vp.height),
+        c = canvas();
+      c.width = Math.ceil(vp.width * scale);
+      c.height = Math.ceil(vp.height * scale);
+      await pdf.render({
+        canvasContext: c.getContext("2d"),
+        viewport: pdf.getViewport({ scale, rotation: page.angle }),
+      }).promise;
+      if (id !== version) return;
+      overlay(c, page, vp);
+      button.prepend(c);
+    }),
+  );
+}
 async function render() {
   const id = ++version;
   let page = list[at];
@@ -185,6 +354,16 @@ async function render() {
   $("redo").disabled = !future.length;
   $("stage").replaceChildren();
   try {
+    const grid = !!active.grid;
+    $("editor").classList.toggle("overview", grid);
+    $("overview").setAttribute("aria-pressed", String(grid));
+    for (const key of ["prevGroup", "nextGroup", "range"])
+      $(key).hidden = !grid;
+    if (grid) {
+      $("hint").textContent = "Choose a page to edit";
+      return await showGroup(id);
+    }
+    select(mode);
     const pdf = await page.view.getPage(page.n + 1),
       vp = pdf.getViewport({ scale: 1, rotation: page.angle });
     const width = +$("zoom").value * vp.width || Math.min(900, innerWidth - 32);
@@ -311,11 +490,15 @@ async function render() {
     redraw();
     $("stage").append(paper);
   } catch (e) {
-    console.error(e);
-    $("msg").textContent = "Unable to render this page.";
+    if (id === version) {
+      console.error(e);
+      $("msg").textContent = "Unable to render this page.";
+    }
   }
 }
 async function save(pages) {
+  const tab = active,
+    full = pages === list;
   try {
     const out = await PDFDocument.create();
     for (const p of pages) {
@@ -344,8 +527,13 @@ async function save(pages) {
     a.href = URL.createObjectURL(
       new Blob([await out.save()], { type: "application/pdf" }),
     );
-    a.download = pages[0].name.replace(/\.pdf$/i, "") + "-edited.pdf";
+    a.download =
+      (full ? tab.name : pages[0].name).replace(/\.pdf$/i, "") + "-edited.pdf";
     a.click();
+    if (full) {
+      tab.saved = pages;
+      markChanges(tab);
+    }
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   } catch (e) {
     console.error(e);

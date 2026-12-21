@@ -1,4 +1,6 @@
 const help = {
+  install: "Install the app or add a shortcut",
+  pan: "Swipe the page without drawing or adding text",
   share: "Share a PDF, ZIP or password-protected ZIP",
   link: "Link to a website, email address, phone number or PDF page",
   forms: "Fill a page or create interactive PDF fields",

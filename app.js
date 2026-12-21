@@ -49,7 +49,9 @@ function newTab(pages) {
     past: [],
     future: [],
     zoom: "Fit",
-    mode: "Text",
+    mode: matchMedia("(pointer: coarse), (max-width: 760px)").matches
+      ? "Pan"
+      : "Text",
     color: "#000000",
     size: "18",
   };
@@ -308,6 +310,7 @@ $("blank").onclick = async () => {
 $("shapes").onclick = () => $("shapeMenu").showModal();
 $("closeShapes").onclick = () => $("shapeMenu").close();
 function select(tool) {
+  $("pan").setAttribute("aria-pressed", String(tool === "Pan"));
   if (tool !== "Link")
     document.querySelectorAll(".linkArea").forEach((el) => el.remove());
   if (mode === "Link" && tool !== "Link") $("msg").textContent = "";
@@ -343,6 +346,7 @@ function select(tool) {
   $("hint").textContent =
     {
       Text: "Click the page to add text",
+      Pan: "Swipe to scroll without editing",
       Edit: "Click an outlined text object",
       Image: "Drag a box to place your image",
       Pen: "Draw or sign on the page",
@@ -943,6 +947,7 @@ async function render() {
       update({ marks: [...page.marks, mark] });
     }
     c.onpointerdown = (e) => {
+      if (mode === "Pan") return;
       if (mode === "Edit") {
         if (e.isPrimary && !e.button) startDrag(e, true);
         return;

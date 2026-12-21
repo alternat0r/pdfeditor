@@ -124,6 +124,14 @@ Click **Save for later** to keep a copy in this browser. Only do this on a priva
 
 The editor can't extract signatures or pictures that were already part of a PDF when you opened it.
 
+## Install or add a shortcut
+
+Open [pdfeditor](https://alternat0r.github.io/pdfeditor/) and click **Install** on the Documents screen. If you see **Install app**, select it and confirm in your browser. For a desktop shortcut, you can also drag the pdfeditor link in the Install window onto your desktop.
+
+On iPhone or iPad, open the website in Safari and choose **Share → Add to Home Screen**. On Android, open Chrome's menu and choose **Add to Home screen** or **Install app**. Available options depend on your browser.
+
+On a phone or tablet, use the hand button to scroll without editing. Tap **Tools** for a list of labeled actions, or swipe the toolbar sideways. A shortcut opens the website; keep a copy of the offline app if you need access after clearing browser data.
+
 ## Use it offline
 
 1. Open the [web version](https://alternat0r.github.io/pdfeditor/) while you're online.

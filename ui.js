@@ -1,7 +1,11 @@
 import "./tooltips.js";
+import "./install.js";
 import {
   createElement,
   FilePenLine,
+  MonitorDown,
+  Hand,
+  LayoutList,
   RefreshCw,
   Undo,
   Share2,
@@ -62,6 +66,12 @@ const el = (s) => document.querySelector(s);
 const svg = (icon) => createElement(icon, { "aria-hidden": "true" });
 for (const [selector, icon] of Object.entries({
   strong: FilePenLine,
+  "#install": MonitorDown,
+  "#installApp": MonitorDown,
+  "#shortcut": Download,
+  "#closeInstall": X,
+  "#pan": Hand,
+  "#allTools": LayoutList,
   "#stay": Undo,
   "#refreshNow": RefreshCw,
   "#offline": Download,
@@ -134,6 +144,30 @@ for (const [selector, icon] of Object.entries({
 }))
   el(selector).prepend(svg(icon));
 el("strong").after(el(".documents"));
+const toolbar = el("#editor"),
+  menu = el("#allTools");
+function expandTools(expanded) {
+  toolbar.classList.toggle("expanded", expanded);
+  menu.setAttribute("aria-expanded", String(expanded));
+  menu.setAttribute(
+    "aria-label",
+    expanded ? "Collapse tools" : "Show all tools",
+  );
+  toolbar.scrollTo(0, 0);
+}
+menu.onclick = () => expandTools(!toolbar.classList.contains("expanded"));
+toolbar.addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (button && button !== menu && toolbar.classList.contains("expanded"))
+    expandTools(false);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && toolbar.classList.contains("expanded"))
+    expandTools(false);
+});
+matchMedia("(max-width: 900px)").addEventListener("change", () =>
+  expandTools(false),
+);
 for (const button of document.querySelectorAll(
   "nav button,section button,#newTab",
 )) {

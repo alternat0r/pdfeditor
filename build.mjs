@@ -35,12 +35,23 @@ const html =
     .join("");
 fs.mkdirSync("dist", { recursive: true });
 fs.writeFileSync("dist/index.html", html);
-const key =
-  "pdfeditor-" + createHash("sha256").update(html).digest("hex").slice(0, 12);
+const assets = [
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+];
+const hash = createHash("sha256").update(html);
+for (const file of assets) {
+  fs.copyFileSync(file, "dist/" + file);
+  hash.update(fs.readFileSync(file));
+}
+const key = "pdfeditor-" + hash.digest("hex").slice(0, 12);
 fs.writeFileSync(
   "dist/sw.js",
   `const key='${key}',home=new URL('./',location.href).href;
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.add(home)));
+const assets=${JSON.stringify(assets)}.map(file=>new URL(file,home).href);
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll([home,...assets])));
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pdfeditor-')&&k!==key).map(k=>caches.delete(k)))));
-self.onfetch=e=>{if([home,home+'index.html'].includes(e.request.url))e.respondWith(fetch(e.request).catch(()=>caches.open(key).then(c=>c.match(home))))}`,
+self.onfetch=e=>{const url=e.request.url;if(e.request.method==='GET'&&[home,home+'index.html',...assets].includes(url))e.respondWith(fetch(e.request).catch(()=>caches.open(key).then(c=>c.match(assets.includes(url)?url:home))))}`,
 );

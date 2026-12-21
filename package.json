@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test.mjs && node test-render.mjs && node test-forms.mjs && node test-links.mjs && node test-share.mjs && node test-refresh.mjs"
+    "test": "node test.mjs && node test-render.mjs && node test-forms.mjs && node test-links.mjs && node test-share.mjs && node test-refresh.mjs && node test-install.mjs"
   },
   "devDependencies": {
     "prettier": "^3.10.3"

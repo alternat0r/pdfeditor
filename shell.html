@@ -4,6 +4,23 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   /><title>pdfeditor</title>
+  <meta name="theme-color" content="#096855" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="pdfeditor" />
+  <script>
+    if (location.protocol === "https:" || location.protocol === "http:") {
+      for (const [rel, path] of [
+        ["manifest", "manifest.webmanifest"],
+        ["apple-touch-icon", "icon-180.png"],
+        ["icon", "icon-192.png"],
+      ]) {
+        const link = document.createElement("link");
+        link.rel = rel;
+        link.href = "./" + path;
+        document.head.append(link);
+      }
+    }
+  </script>
 
   <!--theme-->
   <dialog
@@ -21,13 +38,35 @@
   </dialog>
   <header>
     <strong>pdfeditor</strong><small id="name"></small
+    ><button id="install" aria-label="Install pdfeditor" hidden>Install</button
     ><a href="./index.html" download="pdfeditor.html" id="offline"
       ><span>Download offline app</span></a
     ><button id="theme"></button
     ><button id="share" aria-label="Share document" hidden>
       <span>Share</span></button
-    ><button id="save" class="primary" hidden>Save PDF</button>
+    ><button id="save" class="primary" aria-label="Save PDF" hidden>
+      Save PDF
+    </button>
   </header>
+  <dialog id="installDialog" aria-labelledby="installTitle">
+    <h2 id="installTitle">Install pdfeditor</h2>
+    <button id="installApp" hidden>Install app</button>
+    <p id="installHelp"></p>
+    <div id="desktopShortcut" hidden>
+      <a
+        id="shortcut"
+        href="https://alternat0r.github.io/pdfeditor/"
+        draggable="true"
+        >pdfeditor</a
+      >
+      <small
+        >Drag this link to your desktop to create a shortcut. If your browser
+        doesn't support dragging links, use its Install or Create shortcut
+        menu.</small
+      >
+    </div>
+    <button id="closeInstall">Close</button>
+  </dialog>
   <input
     hidden
     id="files"
@@ -79,6 +118,10 @@
       <div id="tabs" role="group" aria-label="Open documents"></div>
       <button id="newTab">Open PDF</button>
     </div>
+    <button id="allTools" aria-label="Show all tools" aria-expanded="false">
+      Tools
+    </button>
+    <button id="pan" data-mode="Pan" aria-label="Scroll page">Scroll</button>
     <nav>
       <button id="togglePages" aria-controls="sidebar">Page thumbnails</button>
       <button id="overview" aria-pressed="false">5-page view</button>

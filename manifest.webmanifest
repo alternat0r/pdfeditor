@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "pdfeditor",
+  "short_name": "pdfeditor",
+  "description": "Edit PDFs locally, even offline.",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#096855",
+  "background_color": "#f0f5f5",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

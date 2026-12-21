@@ -1222,6 +1222,204 @@ canvas {
     flex-shrink: 0;
   }
 }
+#installDialog {
+  width: min(440px, 92vw);
+  max-height: 90dvh;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  color: var(--text);
+  padding: 22px;
+  border-radius: 16px;
+}
+#installDialog::backdrop {
+  background: #061a2180;
+}
+#installTitle {
+  font-size: 21px;
+  margin: 0 0 16px;
+}
+#installHelp {
+  line-height: 1.55;
+  font-size: 15px;
+}
+#installDialog :is(button, a) {
+  margin: 12px 0;
+  border: 1px solid var(--edge);
+}
+#shortcut {
+  cursor: grab;
+}
+#installDialog small {
+  display: block;
+  line-height: 1.5;
+}
+#install,
+#installApp,
+#shortcut {
+  color: var(--on);
+  background: var(--accent);
+}
+#closeInstall {
+  float: right;
+}
+#allTools,
+#pan {
+  display: none;
+}
+body:has(#pan.active) #sheet {
+  touch-action: pan-x pan-y pinch-zoom;
+  cursor: grab;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  body:has(#editor:not([hidden])) header #install,
+  body:has(#editor:not([hidden])) header #offline {
+    display: none;
+  }
+  header button,
+  header a,
+  #welcome button,
+  dialog button,
+  header .doc-tab,
+  header .close-tab,
+  header #newTab {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #editor:not(.overview) :is(#allTools, #pan) {
+    display: inline-flex;
+    position: sticky;
+    z-index: 4;
+    background: var(--paper);
+    font-size: 13px;
+    gap: 4px;
+    left: 0;
+    padding: 5px 8px;
+    min-width: 74px;
+    flex: none;
+    border: 1px solid var(--edge);
+  }
+  #editor:not(.overview) #pan {
+    left: 78px;
+    min-width: 44px;
+    font-size: 0;
+    gap: 0;
+    box-shadow: 5px 0 5px var(--shadow);
+  }
+  #editor:not(.overview) #pan.active,
+  #editor:not(.overview).expanded #allTools {
+    background: var(--soft);
+    color: var(--accent);
+  }
+  #editor {
+    flex: none;
+    gap: 4px;
+    padding: 4px 0;
+    scroll-padding-left: 125px;
+    justify-content: start;
+    overscroll-behavior: contain;
+  }
+  #editor button:not(.preview),
+  #editor :is(input, select),
+  #editor section button.assetArrow {
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    flex: none;
+  }
+  #editor section button.assetArrow {
+    min-width: 32px;
+  }
+  #editor.expanded {
+    max-height: 55dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    padding-inline: 6px;
+  }
+  #editor.expanded :is(nav, section) {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: start;
+    padding: 5px 0;
+    border: 0;
+    border-top: 1px solid var(--edge);
+    gap: 4px;
+  }
+  body
+    #editor.expanded:not(.overview)
+    :is(nav, section)
+    button:not(.assetArrow):not(.preview) {
+    font-size: 12px !important;
+    gap: 5px !important;
+    border: 1px solid var(--edge);
+    padding-inline: 7px;
+  }
+  #editor.expanded :is(#editingTools, #formsTools) {
+    order: -1;
+  }
+  #editor.expanded :is(#pan, #allTools) {
+    order: -2;
+  }
+  #editor.expanded #commonTools {
+    order: 0;
+  }
+  #editor.expanded nav {
+    order: 1;
+  }
+  #stage {
+    padding: 10px 0;
+    overscroll-behavior: contain;
+  }
+  #workspace {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  dialog {
+    max-height: 90dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  body dialog :is(input, select, textarea),
+  #editor :is(input, select) {
+    font-size: 16px;
+  }
+  header .doc-tab span {
+    max-width: clamp(40px, calc(100vw - 340px), 140px);
+  }
+  #dropArea {
+    margin: 16px 0;
+    padding: 22px 10px;
+  }
+  body:has(#editor[hidden]) header {
+    gap: 4px;
+  }
+  #install {
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 450px) {
+  header #save {
+    font-size: 0;
+    gap: 0;
+  }
+  header .doc-tab span {
+    max-width: calc(100vw - 290px);
+  }
+}
+@media (max-width: 380px) {
+  header strong svg {
+    display: none;
+  }
+  body:has(#editor[hidden]) header {
+    padding-inline: 6px;
+  }
+  header .doc-tab svg {
+    display: none;
+  }
+  header .doc-tab span {
+    max-width: calc(100vw - 260px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none;

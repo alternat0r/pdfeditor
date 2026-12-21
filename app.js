@@ -1,0 +1,310 @@
+import { getDocument } from "pdfjs-dist";
+import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
+import { PDFDocument, degrees } from "pdf-lib";
+globalThis.pdfjsWorker = { WorkerMessageHandler };
+const $ = (id) => document.getElementById(id),
+  canvas = () => document.createElement("canvas");
+if (location.protocol === "file:") $("offline").hidden = true;
+else navigator.serviceWorker?.register("./sw.js").catch(console.warn);
+let list = [],
+  at = 0,
+  version = 0,
+  mode = "Text",
+  picture,
+  busy = false;
+const past = [],
+  future = [],
+  state = () => ({ list, at });
+function change(next, index = at) {
+  if (list.length) past.push(state());
+  future.length = 0;
+  list = next;
+  at = index;
+  render();
+}
+function history(from, to) {
+  if (!from.length) return;
+  to.push(state());
+  ({ list, at } = from.pop());
+  render();
+}
+$("undo").onclick = () => history(past, future);
+$("redo").onclick = () => history(future, past);
+$("pages").onchange = (e) => {
+  at = +e.target.value;
+  render();
+};
+$("zoom").onchange = () => render();
+function move(d) {
+  const a = list.slice();
+  a.splice(at + d, 0, ...a.splice(at, 1));
+  change(a, at + d);
+}
+$("left").onclick = () => move(-1);
+$("right").onclick = () => move(1);
+$("remove").onclick = () =>
+  change(
+    list.filter((_, i) => i !== at),
+    Math.min(at, list.length - 2),
+  );
+function update(fields) {
+  change(list.map((p, i) => (i === at ? { ...p, ...fields } : p)));
+}
+$("rotate").onclick = () => update({ angle: (list[at].angle + 90) % 360 });
+function select(tool) {
+  mode = tool;
+  document
+    .querySelectorAll("[data-mode]")
+    .forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  $("hint").textContent = {
+    Text: "Click the page to add text",
+    Image: "Drag a box to place your image",
+    Pen: "Draw or sign on the page",
+    Highlight: "Drag across the area to highlight",
+  }[mode];
+}
+document
+  .querySelectorAll("[data-mode]")
+  .forEach((b) => (b.onclick = () => select(b.dataset.mode)));
+$("image").onchange = async (e) => {
+  try {
+    picture = await createImageBitmap(e.target.files[0]);
+    select("Image");
+  } catch {
+    $("msg").textContent = "Choose a valid PNG or JPEG.";
+  }
+  e.target.value = "";
+};
+async function open(files) {
+  if (busy || !files.length) return;
+  busy = true;
+  $("msg").textContent = "Opening…";
+  try {
+    const added = [];
+    for (const f of files) {
+      const bytes = new Uint8Array(await f.arrayBuffer()),
+        src = await PDFDocument.load(bytes),
+        view = await getDocument({
+          data: bytes.slice(),
+          isEvalSupported: false,
+          useWasm: false,
+          useWorkerFetch: false,
+        }).promise;
+      src
+        .getPages()
+        .forEach((page, n) =>
+          added.push({
+            src,
+            view,
+            n,
+            angle: page.getRotation().angle,
+            marks: [],
+            name: f.name,
+          }),
+        );
+    }
+    if (!added.length) throw Error();
+    change([...list, ...added], list.length);
+  } catch (e) {
+    console.error(e);
+    $("msg").textContent =
+      "Cannot open selection. Choose valid, unencrypted PDFs.";
+  } finally {
+    busy = false;
+  }
+}
+$("files").onchange = (e) => {
+  open([...e.target.files]);
+  e.target.value = "";
+};
+window.ondragover = (e) => e.preventDefault();
+window.ondrop = (e) => {
+  e.preventDefault();
+  open([...e.dataTransfer.files]);
+};
+// Store each gesture in its original viewport, mapping it back to PDF space on replay.
+function paint(ctx, m) {
+  const [x, y] = m.points[0],
+    [u, v] = m.points.at(-1);
+  ctx.fillStyle = ctx.strokeStyle = m.color;
+  if (m.mode === "Text") {
+    ctx.font = m.size + "px Arial";
+    ctx.fillText(m.text, x, y);
+  }
+  if (m.mode === "Pen") {
+    ctx.lineWidth = 2;
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (const point of m.points) ctx.lineTo(...point);
+    ctx.stroke();
+  }
+  if (m.mode === "Highlight") {
+    ctx.fillStyle = "#ffdf0066";
+    ctx.fillRect(x, y, u - x, v - y);
+  }
+  if (m.mode === "Image") {
+    const scale = Math.min(
+      Math.abs(u - x) / m.picture.width,
+      Math.abs(v - y) / m.picture.height,
+    );
+    ctx.drawImage(
+      m.picture,
+      Math.min(x, u),
+      Math.min(y, v),
+      m.picture.width * scale,
+      m.picture.height * scale,
+    );
+  }
+}
+function overlay(c, page, viewport, extra) {
+  const ctx = c.getContext("2d");
+  for (const m of extra ? [...page.marks, extra] : page.marks) {
+    ctx.save();
+    ctx.scale(c.width / viewport.width, c.height / viewport.height);
+    ctx.transform(...viewport.transform);
+    ctx.transform(...m.inverse);
+    paint(ctx, m);
+    ctx.restore();
+  }
+}
+async function render() {
+  const id = ++version,
+    page = list[at];
+  $("msg").textContent = "";
+  $("welcome").hidden = true;
+  $("editor").hidden = $("save").hidden = false;
+  $("name").textContent = page.name;
+  $("pages").replaceChildren(
+    ...list.map((_, i) => new Option(`Page ${i + 1} of ${list.length}`, i)),
+  );
+  $("pages").value = at;
+  $("left").disabled = !at;
+  $("right").disabled = at === list.length - 1;
+  $("remove").disabled = list.length === 1;
+  $("undo").disabled = !past.length;
+  $("redo").disabled = !future.length;
+  $("stage").replaceChildren();
+  try {
+    const pdf = await page.view.getPage(page.n + 1),
+      vp = pdf.getViewport({ scale: 1, rotation: page.angle });
+    const width = +$("zoom").value * vp.width || Math.min(900, innerWidth - 32);
+    const scale = Math.min(
+      (width * 2) / vp.width,
+      4096 / Math.max(vp.width, vp.height),
+    );
+    const base = canvas(),
+      c = canvas();
+    base.width = c.width = Math.ceil(vp.width * scale);
+    base.height = c.height = Math.ceil(vp.height * scale);
+    c.style.width = width + "px";
+    c.id = "sheet";
+    await pdf.render({
+      canvasContext: base.getContext("2d"),
+      viewport: pdf.getViewport({ scale, rotation: page.angle }),
+    }).promise;
+    if (id !== version) return;
+    let mark;
+    const point = (e) => {
+      const r = c.getBoundingClientRect();
+      return [
+        ((e.clientX - r.left) * vp.width) / r.width,
+        ((e.clientY - r.top) * vp.height) / r.height,
+      ];
+    };
+    function redraw() {
+      c.getContext("2d").drawImage(base, 0, 0);
+      overlay(c, page, vp, mark);
+    }
+    function commit() {
+      update({ marks: [...page.marks, mark] });
+    }
+    c.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button) return;
+      const inverse = Array.from(
+        new DOMMatrix(vp.transform).inverse().toFloat64Array(),
+      );
+      mark = {
+        points: [point(e)],
+        inverse: [
+          inverse[0],
+          inverse[1],
+          inverse[4],
+          inverse[5],
+          inverse[12],
+          inverse[13],
+        ],
+        mode,
+        color: $("color").value,
+        size: Math.min(100, Math.max(6, +$("size").value)),
+        picture: mode === "Image" ? picture : null,
+      };
+      if (mode === "Text") {
+        mark.text = prompt("Text to add");
+        if (mark.text) commit();
+        mark = null;
+      } else c.setPointerCapture(e.pointerId);
+    };
+    c.onpointermove = (e) => {
+      if (mark && e.isPrimary) {
+        mark.points.push(point(e));
+        redraw();
+      }
+    };
+    c.onpointerup = (e) => {
+      if (mark && e.isPrimary) {
+        mark.points.push(point(e));
+        commit();
+        mark = null;
+      }
+    };
+    c.onpointercancel = () => {
+      mark = null;
+      redraw();
+    };
+    redraw();
+    $("stage").append(c);
+  } catch (e) {
+    console.error(e);
+    $("msg").textContent = "Unable to render this page.";
+  }
+}
+async function save(pages) {
+  try {
+    const out = await PDFDocument.create();
+    for (const p of pages) {
+      const [dest] = await out.copyPages(p.src, [p.n]);
+      out.addPage(dest);
+      dest.setRotation(degrees(p.angle));
+      if (!p.marks.length) continue;
+      const vp = (await p.view.getPage(p.n + 1)).getViewport({
+          scale: 1,
+          rotation: 0,
+        }),
+        c = canvas(),
+        s = Math.min(2, 4096 / Math.max(vp.width, vp.height));
+      c.width = Math.ceil(vp.width * s);
+      c.height = Math.ceil(vp.height * s);
+      overlay(c, p, vp);
+      const [x, y, r, t] = vp.viewBox;
+      dest.drawImage(await out.embedPng(c.toDataURL()), {
+        x,
+        y,
+        width: r - x,
+        height: t - y,
+      });
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([await out.save()], { type: "application/pdf" }),
+    );
+    a.download = pages[0].name.replace(/\.pdf$/i, "") + "-edited.pdf";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } catch (e) {
+    console.error(e);
+    $("msg").textContent = "Export failed. Try saving a single page.";
+  }
+}
+$("save").onclick = () => save(list);
+$("split").onclick = () => save([list[at]]);

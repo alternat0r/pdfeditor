@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Folio · Local PDF editor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #edf1ef;
+      color: #163632;
+      font: 15px system-ui;
+    }
+    header,
+    nav,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 4%;
+      background: white;
+      border-bottom: 1px solid #dae3df;
+    }
+    strong {
+      font: bold 30px Georgia;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    strong i {
+      color: #07856a;
+    }
+    button,
+    select,
+    label,
+    a,
+    input {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #d5dfda;
+      border-radius: 8px;
+      background: white;
+      padding: 9px 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover,
+    label:hover,
+    a:hover {
+      background: #edf7f3;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .primary,
+    .active,
+    #start {
+      background: #076952 !important;
+      color: white;
+      border-color: transparent;
+    }
+    article {
+      max-width: 640px;
+      margin: 11vh auto;
+      background: white;
+      border-radius: 22px;
+      padding: 56px 24px;
+      text-align: center;
+      box-shadow: 0 14px 50px #1636320c;
+    }
+    svg {
+      width: 100px;
+    }
+    h1 {
+      font: bold clamp(32px, 5vw, 48px) Georgia;
+      letter-spacing: -2px;
+      margin: 20px 0 12px;
+    }
+    p,
+    small {
+      color: #54716b;
+      line-height: 1.6;
+    }
+    #start {
+      display: inline-block;
+      margin: 18px 0;
+      padding: 14px 28px;
+    }
+    nav,
+    section {
+      justify-content: center;
+    }
+    section {
+      background: #fafcfb;
+    }
+    input {
+      width: 72px;
+      padding: 6px;
+    }
+    #color {
+      height: 36px;
+      width: 46px;
+    }
+    main {
+      text-align: center;
+      overflow: auto;
+      padding: 24px 0;
+    }
+    canvas {
+      box-shadow: 0 3px 18px #17353122;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #msg {
+      text-align: center;
+      color: #a43b24;
+    }
+    #name {
+      max-width: 30vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 13px;
+      }
+      button,
+      select,
+      label,
+      a {
+        padding: 8px;
+      }
+      article {
+        margin: 6vh 12px;
+      }
+    }
+  </style>
+  <header>
+    <strong><i>◩</i> Folio</strong><small id="name">Local PDF editor</small
+    ><a href="./index.html" download="Folio.html" id="offline"
+      >Download offline app</a
+    ><button id="save" class="primary" hidden>Save PDF</button>
+  </header>
+  <input
+    hidden
+    id="files"
+    type="file"
+    accept="application/pdf"
+    multiple
+  /><input hidden id="image" type="file" accept="image/png,image/jpeg" />
+  <article id="welcome">
+    <svg viewBox="0 0 100 96" fill="none">
+      <rect
+        x="10"
+        y="15"
+        width="58"
+        height="73"
+        rx="7"
+        fill="#bce6d7"
+        transform="rotate(-10 39 51)"
+      />
+      <rect
+        x="29"
+        y="6"
+        width="58"
+        height="76"
+        rx="6"
+        stroke="#076952"
+        stroke-width="3"
+        fill="white"
+      />
+      <path d="M40 24h34M40 35h34M40 46h18" stroke="#076952" stroke-width="3" />
+      <path
+        d="M49 68l10-4 27-27-7-7-27 27z"
+        fill="#f7c370"
+        stroke="#173631"
+        stroke-width="2"
+      />
+    </svg>
+    <h1>Edit a PDF locally.</h1>
+    <p>
+      Add notes, sign by hand, or combine documents.<br />Your files stay in
+      this browser tab.
+    </p>
+    <label id="start" for="files">Open PDF files</label><br /><small
+      >or drop one or more PDFs here</small
+    >
+  </article>
+  <div id="editor" hidden>
+    <nav>
+      <label for="files">+ Append PDF</label
+      ><select id="pages" aria-label="Page"></select
+      ><button id="left">Move earlier</button
+      ><button id="right">Move later</button
+      ><button id="rotate">Rotate ↻</button
+      ><button id="remove">Delete page</button
+      ><button id="split">Save this page</button>
+    </nav>
+    <section>
+      <button data-mode="Text" class="active">Text</button
+      ><button data-mode="Pen">Pen / Sign</button
+      ><button data-mode="Highlight">Highlight</button
+      ><label for="image">Image</label
+      ><input id="color" type="color" value="#1457ae" aria-label="Ink" /><input
+        id="size"
+        type="number"
+        min="6"
+        max="100"
+        value="18"
+        aria-label="Text size"
+      /><button id="undo">Undo</button><button id="redo">Redo</button
+      ><select id="zoom" aria-label="Zoom">
+        <option value="0">Fit width</option>
+        <option value="1">100%</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+      </select>
+    </section>
+    <center><small id="hint">Click the page to add text</small></center>
+  </div>
+  <div role="status" id="msg"></div>
+  <main id="stage"></main>
+</html>

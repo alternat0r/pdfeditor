@@ -1,0 +1,27 @@
+import fs from "node:fs";
+import { build } from "esbuild";
+import { createHash } from "node:crypto";
+const result = await build({
+  entryPoints: ["app.js"],
+  bundle: true,
+  minify: true,
+  write: false,
+  format: "iife",
+  define: { "import.meta.url": "location.href" },
+});
+const html =
+  fs.readFileSync("shell.html", "utf8") +
+  "<script>" +
+  result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") +
+  "</script>";
+fs.mkdirSync("dist", { recursive: true });
+fs.writeFileSync("dist/index.html", html);
+const key =
+  "folio-" + createHash("sha256").update(html).digest("hex").slice(0, 12);
+fs.writeFileSync(
+  "dist/sw.js",
+  `const key='${key}',home=new URL('./',location.href).href;
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.add(home)));
+self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('folio-')&&k!==key).map(k=>caches.delete(k)))));
+self.onfetch=e=>{if([home,home+'index.html'].includes(e.request.url))e.respondWith(fetch(e.request).catch(()=>caches.open(key).then(c=>c.match(home))))}`,
+);

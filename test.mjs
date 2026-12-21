@@ -1,0 +1,89 @@
+import { chromium } from "playwright-core";
+import { PDFDocument } from "pdf-lib";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+assert(fs.existsSync("dist/index.html"), "missing portable editor");
+const b = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await b.newPage({ offline: true });
+  p.setDefaultTimeout(5000);
+  p.on("pageerror", console.error);
+  p.on("dialog", (d) => d.accept("Reviewed"));
+  const requests = [];
+  p.on("request", (r) => {
+    if (/^http/.test(r.url())) requests.push(r.url());
+  });
+  await p.goto(pathToFileURL("dist/index.html").href);
+  const doc = await PDFDocument.create();
+  doc.addPage([400, 500]).drawText("Original", { x: 20, y: 440 });
+  const file = {
+    name: "test.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await doc.save()),
+  };
+  await p.setInputFiles("#files", [file, file]);
+  await p.waitForSelector("#sheet");
+  await p.click("#sheet", { position: { x: 90, y: 280 } });
+  for (const id of ["rotate", "right", "remove", "undo", "redo", "undo"])
+    await p.click("#" + id);
+  const [d] = await Promise.all([p.waitForEvent("download"), p.click("#save")]);
+  const data = fs.readFileSync(await d.path());
+  const out = await PDFDocument.load(data);
+  assert.deepEqual(
+    out.getPages().map((x) => x.getRotation().angle),
+    [0, 90],
+  );
+  assert.deepEqual(requests, []);
+  console.log("Offline export passed", data.length);
+  await p.setInputFiles("#files", { ...file, buffer: data });
+  await p.selectOption("#pages", "3");
+  await p.waitForFunction(
+    () =>
+      document.querySelector("#sheet")?.width >
+      document.querySelector("#sheet").height,
+  );
+  await p.locator("#sheet").screenshot({ path: "dist-preview.png" });
+  for (const tool of ["Pen", "Highlight", "Image"]) {
+    if (tool === "Image") await p.setInputFiles("#image", "dist-preview.png");
+    else await p.click(`[data-mode=${tool}]`);
+    if (tool === "Image")
+      await p.waitForSelector("text=Drag a box to place your image");
+    const box = await p.locator("#sheet").boundingBox();
+    await p.mouse.move(box.x + 100, box.y + 80);
+    await p.mouse.down();
+    await p.mouse.move(box.x + 240, box.y + 140, { steps: 8 });
+    await p.mouse.up();
+  }
+  const [single] = await Promise.all([
+    p.waitForEvent("download"),
+    p.click("#split"),
+  ]);
+  assert.equal(
+    (
+      await PDFDocument.load(fs.readFileSync(await single.path()))
+    ).getPageCount(),
+    1,
+  );
+  const { createServer } = await import("node:http");
+  const server = createServer((req, res) => {
+    const js = req.url === "/pdfeditor/sw.js";
+    res.setHeader("Content-Type", js ? "application/javascript" : "text/html");
+    res.end(fs.readFileSync(js ? "dist/sw.js" : "dist/index.html"));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const web = await b.newPage();
+    await web.goto(`http://127.0.0.1:${server.address().port}/pdfeditor/`);
+    await web.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await web.context().setOffline(true);
+    await web.reload();
+    await web.setInputFiles("#files", file);
+    await web.waitForSelector("#sheet");
+    console.log("Single page and hosted offline reload passed");
+  } finally {
+    server.close();
+  }
+} finally {
+  await b.close();
+}

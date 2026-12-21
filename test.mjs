@@ -47,6 +47,16 @@ try {
   };
   await p.setInputFiles("#files", [file, { ...file, name: "second.pdf" }]);
   await p.waitForSelector("#sheet");
+  const fitted = () =>
+    p.evaluate(
+      () =>
+        document.querySelector("#stage").clientWidth -
+        document.querySelector("#sheet").offsetWidth,
+    );
+  assert.equal(await fitted(), 32);
+  await p.setViewportSize({ width: 1600, height: 800 });
+  assert.equal(await fitted(), 32);
+  await p.setViewportSize({ width: 1280, height: 800 });
   assert.equal(await p.locator(".doc-tab").count(), 2);
   await p.click("#rotate");
   assert(

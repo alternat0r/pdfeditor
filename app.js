@@ -166,7 +166,13 @@ for (const [key, step] of [
   ["zoomOut", -10],
 ])
   $(key).onclick = () =>
-    setZoom((parseInt(active.zoom) || active.fitPercent || 100) + step);
+    setZoom(
+      (parseInt(active.zoom) ||
+        (active.pageWidth
+          ? Math.round((100 * fitWidth()) / active.pageWidth)
+          : 100)) + step,
+    );
+const fitWidth = () => Math.max(1, $("stage").clientWidth - 32);
 $("fit").onclick = () => setZoom(null);
 function move(d) {
   const a = list.slice();
@@ -582,11 +588,10 @@ async function render() {
     const pdf = await page.view.getPage(page.n + 1),
       vp = pdf.getViewport({ scale: 1, rotation: page.angle });
     if (id !== version) return;
-    const fitWidth = Math.min(900, $("stage").clientWidth - 32);
-    active.fitPercent = Math.round((100 * fitWidth) / vp.width);
+    active.pageWidth = vp.width;
     const width =
       active.zoom === "Fit"
-        ? fitWidth
+        ? fitWidth()
         : (parseInt(active.zoom) * vp.width) / 100;
     const scale = Math.min(
       (width * 2) / vp.width,
@@ -596,7 +601,7 @@ async function render() {
       c = canvas();
     base.width = c.width = Math.ceil(vp.width * scale);
     base.height = c.height = Math.ceil(vp.height * scale);
-    c.style.width = width + "px";
+    c.style.width = "100%";
     c.id = "sheet";
     await pdf.render({
       canvasContext: base.getContext("2d"),
@@ -605,6 +610,9 @@ async function render() {
     if (id !== version) return;
     const paper = document.createElement("div");
     paper.className = "paper";
+    paper.style.width =
+      active.zoom === "Fit" ? "calc(100% - 32px)" : width + "px";
+    paper.style.containerType = "inline-size";
     paper.append(c);
     function typeHere(note) {
       $("inlineText")?.blur();
@@ -613,14 +621,14 @@ async function render() {
       field.autocomplete = "off";
       field.setAttribute("aria-label", "Add text to PDF");
       const [x, y] = note.points[0],
-        ratio = width / vp.width;
-      const px = note.size * ratio;
+        ratio = 100 / vp.width;
+      const fontWidth = note.size * ratio;
       Object.assign(field.style, {
-        left: x * ratio + "px",
-        top: y * ratio - px * 0.95 + "px",
-        fontSize: px + "px",
+        left: x * ratio + "cqw",
+        top: y * ratio - fontWidth * 0.95 + "cqw",
+        fontSize: fontWidth + "cqw",
         color: note.color,
-        maxWidth: Math.max(12, width - x * ratio) + "px",
+        maxWidth: `max(12px, ${100 - x * ratio}cqw)`,
       });
       field.onkeydown = (e) => {
         if (e.isComposing) return;

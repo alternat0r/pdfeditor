@@ -1854,3 +1854,17 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
     width: 92px;
   }
 }
+/* Phones: the menu row never widens the page, even with wide system fonts. */
+@media (max-width: 900px) {
+  header #menubar {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+@media (max-width: 400px) {
+  header #menubar > button {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+}

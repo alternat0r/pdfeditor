@@ -142,6 +142,87 @@
       ><button id="discardTab">Discard and close</button>
     </footer>
   </dialog>
+  <div id="printArea"></div>
+  <dialog id="watermarkDialog" aria-labelledby="watermarkTitle">
+    <form id="watermarkForm" autocomplete="off">
+      <h2 id="watermarkTitle">Watermark</h2>
+      <div id="watermarkBody">
+        <div id="watermarkFields">
+          <label
+            >Type<select id="watermarkType">
+              <option value="text">Text</option>
+              <option value="image">Image</option>
+            </select></label
+          >
+          <label data-for="text"
+            >Text<input id="watermarkText" maxlength="100" value="CONFIDENTIAL"
+          /></label>
+          <label data-for="text"
+            >Color<input id="watermarkColor" type="color" value="#c62828"
+          /></label>
+          <label data-for="image"
+            >Image<input
+              id="watermarkImage"
+              type="file"
+              accept="image/png,image/jpeg"
+          /></label>
+          <label
+            ><span id="watermarkSizeName">Size</span
+            ><input id="watermarkSize" type="range"
+          /></label>
+          <label
+            >Opacity<input
+              id="watermarkOpacity"
+              type="range"
+              min="5"
+              max="100"
+              value="25"
+          /></label>
+          <label
+            >Rotation<input
+              id="watermarkAngle"
+              type="range"
+              min="-90"
+              max="90"
+              step="5"
+              value="45"
+          /></label>
+          <label
+            >Position<select id="watermarkPosition">
+              <option value="middle">Center</option>
+              <option value="tile">Repeat across page</option>
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="top-left">Top left</option>
+              <option value="top-right">Top right</option>
+              <option value="bottom-left">Bottom left</option>
+              <option value="bottom-right">Bottom right</option>
+            </select></label
+          >
+          <label
+            >Pages<select id="watermarkScope">
+              <option value="all">All pages</option>
+              <option value="current">This page</option>
+              <option value="range">Chosen pages</option>
+            </select></label
+          >
+          <label
+            >Page numbers<input
+              id="watermarkRange"
+              placeholder="1-3, 5"
+              disabled
+          /></label>
+        </div>
+        <canvas id="watermarkPreview" aria-label="Watermark preview"></canvas>
+      </div>
+      <div id="watermarkError" role="alert"></div>
+      <footer>
+        <button type="button" id="removeWatermark">Remove watermarks</button
+        ><button type="button" id="cancelWatermark">Cancel</button
+        ><button id="applyWatermark" type="submit">Apply</button>
+      </footer>
+    </form>
+  </dialog>
   <div id="toast" role="status" hidden></div>
   <div hidden>
     <button id="toWord" data-convert="docx">Convert to Word</button>
@@ -150,6 +231,8 @@
     <button id="toText" data-convert="txt">Convert to Text</button>
     <button id="protect">Password protect</button>
     <button id="fullscreen">Full screen</button>
+    <button id="print">Print</button>
+    <button id="watermark">Watermark</button>
   </div>
   <dialog id="protectDialog" aria-labelledby="protectTitle">
     <form id="protectForm" autocomplete="off">

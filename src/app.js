@@ -1,6 +1,8 @@
 import "./ui.js";
 import "./menu.js";
 import { setupTools } from "./tools.js";
+import { printPages } from "./print.js";
+import { paintWatermark, setupWatermark } from "./watermark.js";
 import { isImage, imageToPdf } from "./image-page.js";
 import { openDocument } from "./protected-pdf.js";
 import { setupShare, downloadFile } from "./share.js";
@@ -528,6 +530,7 @@ function paint(ctx, m) {
     ctx.fillStyle = "#ffdf0066";
     ctx.fillRect(x, y, u - x, v - y);
   }
+  if (m.mode === "Watermark") paintWatermark(ctx, m);
   if (m.mode === "Image") {
     const scale = Math.min(
       Math.abs(u - x) / m.picture.width,
@@ -702,6 +705,7 @@ function showProtection(tab) {
   const badge = $("protectBadge"),
     text = tab?.readOnly ? "View only" : tab?.protect ? "Protected" : "";
   badge.hidden = !text;
+  badge.classList.toggle("attention", !!tab?.announce);
   if (!text) return;
   badge.querySelector("span").textContent = text;
   badge.title = tab.readOnly
@@ -710,6 +714,8 @@ function showProtection(tab) {
   badge.setAttribute("aria-label", `${text}. ${badge.title}`);
 }
 $("protectBadge").onclick = () => {
+  active.announce = false;
+  showProtection(active);
   if (!active.readOnly) $("protect").click();
 };
 async function render() {
@@ -1229,15 +1235,101 @@ setupTools({
   loadView,
   protect(tab, protector) {
     tab.protect = protector;
+    tab.announce = !!protector;
     tab.saved = null; // The saved copy no longer matches.
     markChanges(tab);
     if (tab === active) render();
     notify(
       protector
-        ? "Password set. Saved and shared copies will need it."
+        ? "Password set. See “Protected” at the top right. Saved copies will need it."
         : "Password removed. Save the PDF to make an unprotected copy.",
     );
   },
+});
+setupWatermark({
+  current: () => active,
+  async pageImage(tab) {
+    const page = tab.list[tab.at],
+      pdf = await page.view.getPage(page.n + 1),
+      { width, height } = pdf.getViewport({ scale: 1, rotation: page.angle }),
+      scale = Math.min(520 / width, 640 / height),
+      c = await previewCanvas(
+        {
+          ...page,
+          marks: page.marks.filter((m) => m.mode !== "Watermark"),
+        },
+        width * scale,
+        height * scale,
+        () => true,
+      );
+    return { canvas: c, scale: c.width / width, width, height };
+  },
+  async apply(tab, options, indexes) {
+    const before = tab.list;
+    const next = await Promise.all(
+      before.map(async (page, i) => {
+        if (!indexes.has(i)) return page;
+        const pdf = await page.view.getPage(page.n + 1),
+          vp = pdf.getViewport({ scale: 1, rotation: page.angle }),
+          t = new DOMMatrix(vp.transform).inverse();
+        const mark = {
+          ...options,
+          mode: "Watermark",
+          points: [[0, 0]],
+          inverse: [t.a, t.b, t.c, t.d, t.e, t.f],
+          width: vp.width,
+          height: vp.height,
+        };
+        return { ...page, marks: [...withoutWatermark(page), mark] };
+      }),
+    );
+    if (tab !== active || list !== before) return;
+    change(next);
+    notify(
+      `Watermark added to ${indexes.size} page${indexes.size > 1 ? "s" : ""}. Undo reverses it.`,
+    );
+  },
+  remove(tab) {
+    if (tab !== active) return;
+    if (!list.some((p) => p.marks.some((m) => m.mode === "Watermark")))
+      return notify("There's no watermark that you can remove.");
+    change(list.map((p) => ({ ...p, marks: withoutWatermark(p) })));
+  },
+});
+function withoutWatermark(page) {
+  return page.marks.filter((m) => m.mode !== "Watermark");
+}
+let printing = false;
+async function printDocument() {
+  if (printing || !active) return;
+  if (active.readOnly)
+    return notify("This view-only PDF can't be printed here.");
+  printing = true;
+  $("inlineText")?.blur();
+  const tab = active;
+  try {
+    notify("Preparing to print…");
+    const view = await loadView(
+      await exportPdf(tab.list, { ...tab, protect: null }),
+    );
+    await printPages(view, (n) =>
+      notify(`Preparing page ${n} of ${view.numPages}…`),
+    );
+    $("toast").hidden = true;
+    await view.loadingTask.destroy();
+  } catch (error) {
+    console.error(error);
+    notify("Could not print this PDF.");
+  } finally {
+    printing = false;
+  }
+}
+$("print").onclick = printDocument;
+window.addEventListener("keydown", (e) => {
+  if (!active || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+  if (e.key.toLowerCase() !== "p") return;
+  e.preventDefault();
+  printDocument();
 });
 async function save(pages) {
   const tab = active,
@@ -1250,7 +1342,9 @@ async function save(pages) {
     );
     if (full) {
       tab.saved = pages;
+      tab.announce = false;
       markChanges(tab);
+      if (tab === active) showProtection(tab);
     }
   } catch (e) {
     console.error(e);

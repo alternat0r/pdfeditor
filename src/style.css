@@ -1868,3 +1868,114 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
     padding-inline: 2px;
   }
 }
+/* A slow blink shows where the new password indicator is. */
+#protectBadge.attention {
+  outline: 2px solid var(--accent);
+  animation: attention 1.8s ease-in-out infinite;
+}
+@keyframes attention {
+  50% {
+    background: var(--accent);
+    color: var(--on);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #protectBadge.attention {
+    animation: none;
+  }
+}
+#watermarkDialog {
+  width: min(720px, 95vw);
+  max-height: 92dvh;
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 20px;
+}
+#watermarkDialog::backdrop {
+  background: #07181e88;
+}
+#watermarkForm h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+#watermarkBody {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+#watermarkFields {
+  flex: 1 1 260px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-content: start;
+  font-size: 13px;
+}
+#watermarkFields :is(input, select) {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+}
+#watermarkPreview {
+  flex: 0 1 300px;
+  align-self: start;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 55dvh;
+  object-fit: contain;
+  box-shadow: 0 3px 16px #0003;
+  cursor: default;
+}
+#watermarkError {
+  color: var(--danger);
+  margin-top: 8px;
+}
+#watermarkForm footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+#removeWatermark {
+  margin-right: auto;
+  color: var(--danger);
+}
+#applyWatermark {
+  background: var(--accent);
+  color: var(--on);
+}
+#printArea {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 0;
+  }
+  body:has(#printArea img) {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body:has(#printArea img) > :not(#printArea) {
+    display: none !important;
+  }
+  body:has(#printArea img) #printArea {
+    display: block;
+  }
+  #printArea img {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    object-fit: contain;
+    break-after: page;
+  }
+  #printArea img:last-child {
+    break-after: auto;
+  }
+}

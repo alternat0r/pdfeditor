@@ -168,6 +168,13 @@ try {
   await shot(p, "share");
   await p.click("#closeShare");
 
+  await p.dispatchEvent("#watermark", "click");
+  await p.waitForFunction(
+    () => document.querySelector("#watermarkPreview").width > 0,
+  );
+  await shot(p, "watermark");
+  await p.click("#cancelWatermark");
+
   await p.click("#theme");
   await shot(p, "dark-mode");
   await p.click("#theme");

@@ -23,6 +23,7 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 - Convert to Word, Excel, JPG or text, and set a PDF password
 - Fill and create forms, and add clickable links
 - Open password-protected PDFs, and share as a PDF or encrypted ZIP
+- Add text or image watermarks, and print
 - Work offline with a single downloadable file
 
 ## Screenshots
@@ -48,6 +49,20 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 ## Build
 
 With [Node.js 24](https://nodejs.org/) installed, run `npm ci` and `npm run build`, then open `dist/index.html`. See [Development](docs/development.md).
+
+## Report an issue
+
+Found a bug or have an idea? [Open an issue](https://github.com/alternat0r/pdfeditor/issues/new/choose). Please include:
+
+- What you did, what you expected and what happened
+- Your browser, operating system and the version shown in **Help > About**
+- A screenshot or a small sample PDF, if it helps
+
+**Issues are public.** Don't attach private documents or passwords. For a security problem, open an issue that asks for a private contact, without describing the flaw.
+
+## Contribute
+
+Fixes, features and documentation improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

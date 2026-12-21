@@ -27,4 +27,6 @@ Shared copies need the password too. Your original file doesn't change. Converte
 
 **Keep the password somewhere safe.** It can't be recovered. A longer password is harder to guess.
 
+A **Protected** badge next to **Save PDF** shows that a password is set. It blinks until you save or click it.
+
 To remove it, choose **Tools > Password protect > Remove password**, then save again.

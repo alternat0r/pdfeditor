@@ -142,6 +142,11 @@ try {
   await p.waitForSelector("#protectDialog", { state: "hidden" });
   assert.match(await p.innerText("#protectBadge"), /Protected/);
   assert.match(await p.innerText("#toast"), /Password set/);
+  assert(
+    await p
+      .locator("#protectBadge")
+      .evaluate((b) => b.classList.contains("attention")),
+  );
   const save = async () => {
     const [saved] = await Promise.all([
       p.waitForEvent("download"),
@@ -208,6 +213,52 @@ try {
   await p.waitForSelector("#closeDialog[open]");
   await p.click("#discardTab");
   assert.equal(await p.locator(".doc-tab").count(), tabs - 1);
+  await p.locator(".doc-tab").first().click();
+  await p.waitForSelector("#sheet");
+  await p.click("#protectBadge");
+  await p.click("#removePassword");
+  await open("Tools");
+  await item("Tools", "watermark").click();
+  await p.waitForFunction(
+    () => document.querySelector("#watermarkPreview").width > 0,
+  );
+  await p.selectOption("#watermarkScope", "range");
+  await p.fill("#watermarkRange", "9");
+  await p.click("#applyWatermark");
+  assert.match(await p.innerText("#watermarkError"), /Enter pages/);
+  await p.selectOption("#watermarkScope", "all");
+  await p.selectOption("#watermarkPosition", "tile");
+  await p.click("#applyWatermark");
+  await p.waitForSelector("#watermarkDialog", { state: "hidden" });
+  assert.match(await p.innerText("#toast"), /Watermark added/);
+  const imageCount = async () => {
+    const [saved] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#save"),
+    ]);
+    const pdf = await PDFDocument.load(fs.readFileSync(await saved.path()));
+    return pdf.context
+      .enumerateIndirectObjects()
+      .filter(([, o]) => o.dict?.toString().includes("/Subtype /Image")).length;
+  };
+  assert((await imageCount()) > 0);
+  await p.click("#undo");
+  // Printing is replaced, so no system window opens during the test.
+  await p.evaluate(() => {
+    window.print = () =>
+      (window.printed = document.querySelectorAll("#printArea img").length);
+  });
+  await p.keyboard.press("Control+p");
+  await p.waitForFunction(() => window.printed);
+  assert.equal(
+    await p.evaluate(() => window.printed),
+    await p.locator("#pages option").count(),
+  );
+  await p.emulateMedia({ media: "print" });
+  assert(await p.isHidden("header"));
+  assert(await p.isVisible("#printArea img >> nth=0"));
+  await p.emulateMedia({ media: "screen" });
+  await p.evaluate(() => dispatchEvent(new Event("afterprint")));
   await p.keyboard.press("F12");
   await p.waitForFunction(() => document.fullscreenElement);
   await p.keyboard.press("F12");

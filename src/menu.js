@@ -48,6 +48,8 @@ import {
   FileType,
   LockKeyhole,
   Maximize,
+  Printer,
+  Stamp,
 } from "lucide";
 const docs = "https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md";
 const $ = (id) => document.getElementById(id);
@@ -65,6 +67,7 @@ const menus = [
       ["Save PDF", Save, "#save", "edit"],
       ["Save this page", FileDown, "#split", "edit"],
       ["Share…", Share2, "#share", "edit"],
+      ["Print… (Ctrl+P)", Printer, "#print", "edit"],
       null,
       ["Close PDF", X, ".doc-tab[aria-pressed=true] + .close-tab", "doc"],
       null,
@@ -135,6 +138,7 @@ const menus = [
       ["Convert to JPG", FileImage, "#toJpg", "edit"],
       ["Convert to Text", FileType, "#toText", "edit"],
       null,
+      ["Add watermark…", Stamp, "#watermark", "edit"],
       ["Password protect…", LockKeyhole, "#protect", "edit"],
     ],
   ],

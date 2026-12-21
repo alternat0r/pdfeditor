@@ -1,4 +1,4 @@
-# Folio
+# pdfeditor
 
 Open dist/index.html in Chrome after building, or download the standalone app from the hosted editor. Open multiple PDFs to merge them. Click to add text, drag to highlight, draw or place images. Save before closing: nothing is autosaved.
 

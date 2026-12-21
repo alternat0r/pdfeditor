@@ -15,6 +15,8 @@ try {
     if (/^http/.test(r.url())) requests.push(r.url());
   });
   await p.goto(pathToFileURL("dist/index.html").href);
+  assert.equal(await p.title(), "pdfeditor");
+  assert.equal(await p.locator('#offline').getAttribute('download'), 'pdfeditor.html');
   const doc = await PDFDocument.create();
   doc.addPage([400, 500]).drawText("Original", { x: 20, y: 440 });
   const file = {

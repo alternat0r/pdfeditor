@@ -2105,3 +2105,9 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
     display: none;
   }
 }
+/* With the menu on its own row, keep Install, Download and theme at the right. */
+@media (max-width: 900px) {
+  body:has(#editor[hidden]) header strong {
+    margin-right: auto;
+  }
+}

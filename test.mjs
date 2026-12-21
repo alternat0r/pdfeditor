@@ -72,7 +72,7 @@ try {
   assert(
     await p.evaluate(
       () =>
-        document.querySelector("#editor").getBoundingClientRect().bottom < 142,
+        document.querySelector("#editor").getBoundingClientRect().bottom < 190,
     ),
   );
   await p.waitForSelector("#sheet");

@@ -1530,3 +1530,20 @@ body:has(#pan.active) #sheet {
     min-height: 44px;
   }
 }
+/* Desktop: two toolbar rows, with names on the buttons used most. */
+@media (min-width: 901px) and (pointer: fine) {
+  #editor:not(.overview) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    overflow: visible;
+  }
+  #editor:not(.overview) nav {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  body #editor:not(.overview) :is(#append, #left, #right, #rotate, #remove, #split, #undo, #redo, #insert, #editingTools [data-mode="Text"], #editingTools [data-mode="Edit"], #editingTools [data-mode="Pen"], #editingTools [data-mode="Highlight"]) {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+}

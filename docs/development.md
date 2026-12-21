@@ -17,10 +17,10 @@ To run the browser tests, install Google Chrome and run `npm test` after the bui
 
 Other commands:
 
-| Command               | What it does                                             |
-| --------------------- | -------------------------------------------------------- |
-| `npm run format`      | Formats the code with Prettier                           |
-| `npm run screenshots` | Retakes the documentation screenshots from the built app |
+| Command               | What it does                                                                     |
+| --------------------- | -------------------------------------------------------------------------------- |
+| `npm run format`      | Formats the code with Prettier                                                   |
+| `npm run screenshots` | Retakes the documentation screenshots and the sharing picture from the built app |
 
 ## Project layout
 

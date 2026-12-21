@@ -75,7 +75,7 @@ try {
   assert(
     await p.evaluate(
       () =>
-        document.querySelector("#editor").getBoundingClientRect().bottom < 190,
+        document.querySelector("#editor").getBoundingClientRect().bottom < 115,
     ),
   );
   await p.waitForSelector("#sheet");
@@ -92,6 +92,8 @@ try {
   assert(await p.isDisabled("#undo"));
   assert.equal(await p.inputValue("#zoom"), "Fit");
   await p.locator(".close-tab").first().click();
+  await p.waitForSelector("#closeDialog[open]");
+  await p.click("#keepTab");
   assert.equal(await p.locator(".doc-tab").count(), 2);
   await p.locator(".doc-tab").first().click();
   assert.equal(await p.inputValue("#zoom"), "137%");
@@ -167,7 +169,7 @@ try {
   await p.click("#sheet", { position: { x: 90, y: 360 } });
   await p.keyboard.type("Approved");
   for (const id of ["rotate", "right", "remove", "undo", "redo", "undo"])
-    await p.click("#" + id);
+    await p.dispatchEvent("#" + id, "click");
   const [d] = await Promise.all([p.waitForEvent("download"), p.click("#save")]);
   const data = fs.readFileSync(await d.path());
   const out = await PDFDocument.load(data);
@@ -222,7 +224,7 @@ try {
   assert(await p.isEnabled("#undo"));
   const [single] = await Promise.all([
     p.waitForEvent("download"),
-    p.click("#split"),
+    p.dispatchEvent("#split", "click"),
   ]);
   assert.equal(
     (
@@ -323,7 +325,7 @@ try {
   await direct.click("[data-mode=Edit]");
   await direct.waitForSelector('.pdf-run:has-text("Invoice 456")');
   assert.equal(await target.count(), 0);
-  await direct.click("#find");
+  await direct.dispatchEvent("#find", "click");
   for (const [phrase, count] of [
     ["Invoice 123", 0],
     ["Invoice 456", 1],
@@ -379,7 +381,7 @@ try {
   await direct.waitForSelector('.pdf-run:has-text("Selectable")');
   console.log("Added text exported as editable text");
   await fresh.click("#closeLibrary");
-  await fresh.click("#blank");
+  await fresh.dispatchEvent("#blank", "click");
   await fresh.waitForFunction(
     () => document.querySelector("#pages").value === "1",
   );
@@ -419,7 +421,7 @@ try {
   await fresh.fill("#inlineText", "Check this");
   await fresh.press("#inlineText", "Enter");
   assert.deepEqual((await pixel(112, 204)).slice(0, 3), [255, 241, 171]);
-  await fresh.click("#find");
+  await fresh.dispatchEvent("#find", "click");
   await fresh.fill("#query", "Check this");
   await fresh.click("#search");
   await fresh.fill("#replacement", "Approved note");
@@ -445,7 +447,7 @@ try {
   await fresh.waitForSelector("#sheet");
   assert.deepEqual(await pixel(90, 350), [255, 255, 255, 255]);
   assert.deepEqual(await pixel(290, 350), [255, 0, 0, 255]);
-  await fresh.click("#find");
+  await fresh.dispatchEvent("#find", "click");
   await fresh.fill("#query", "Original");
   await fresh.click("#search");
   await fresh.waitForSelector("#results option", { state: "attached" });
@@ -478,7 +480,7 @@ try {
     buffer: fs.readFileSync(await edited.path()),
   });
   await fresh.waitForSelector('.doc-tab:has-text("export.pdf")');
-  await fresh.click("#find");
+  await fresh.dispatchEvent("#find", "click");
   await fresh.fill("#query", "Changed");
   await fresh.click("#search");
   await fresh.waitForSelector("#results option", { state: "attached" });

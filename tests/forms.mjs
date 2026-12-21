@@ -42,8 +42,11 @@ try {
     await p.locator(".doc-tab").filter({ hasText: name }).waitFor();
     await p.waitForSelector("#sheet");
   };
-  const download = async (id = "#save") => {
-    const [d] = await Promise.all([p.waitForEvent("download"), p.click(id)]);
+  const download = async (id = "#save", hidden) => {
+    const [d] = await Promise.all([
+      p.waitForEvent("download"),
+      hidden ? p.dispatchEvent(id, "click") : p.click(id),
+    ]);
     return fs.readFileSync(await d.path());
   };
   await open("intake.pdf", await doc.save());
@@ -109,7 +112,7 @@ try {
   assert.deepEqual(f.getDropdown("City").getSelected(), ["Paris"]);
   assert.equal(f.getRadioGroup("Priority").getSelected(), "High");
   await p.click("#finishForms");
-  const split = await PDFDocument.load(await download("#split"));
+  const split = await PDFDocument.load(await download("#split", true));
   assert.deepEqual(
     split
       .getForm()

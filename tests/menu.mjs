@@ -140,6 +140,8 @@ try {
   await p.click("#cancelProtect");
   await protect("secret 123", "secret 123");
   await p.waitForSelector("#protectDialog", { state: "hidden" });
+  assert.match(await p.innerText("#protectBadge"), /Protected/);
+  assert.match(await p.innerText("#toast"), /Password set/);
   const save = async () => {
     const [saved] = await Promise.all([
       p.waitForEvent("download"),
@@ -199,6 +201,17 @@ try {
   await p.waitForSelector("#menuEdit:popover-open");
   await open("File");
   await p.waitForSelector("#menuFile:popover-open");
+  await p.locator(".doc-tab").first().click();
+  await p.click("#rotate");
+  const tabs = await p.locator(".doc-tab").count();
+  await p.locator(".close-tab").first().click();
+  await p.waitForSelector("#closeDialog[open]");
+  await p.click("#discardTab");
+  assert.equal(await p.locator(".doc-tab").count(), tabs - 1);
+  await p.keyboard.press("F12");
+  await p.waitForFunction(() => document.fullscreenElement);
+  await p.keyboard.press("F12");
+  await p.waitForFunction(() => !document.fullscreenElement);
   assert.deepEqual(errors, []);
   console.log("Menu bar actions and PDF/image merge passed");
 } finally {

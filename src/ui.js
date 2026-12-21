@@ -66,6 +66,12 @@ import {
   FileText,
   FileImage,
   FileType,
+  Maximize,
+  FileWarning,
+  ShieldCheck,
+  WifiOff,
+  Code,
+  BookOpen,
 } from "lucide";
 const el = (s) => document.querySelector(s);
 const svg = (icon) => createElement(icon, { "aria-hidden": "true" });
@@ -149,6 +155,18 @@ for (const [selector, icon] of Object.entries({
   "#closeLibrary": X,
   "#undo": Undo2,
   "#redo": Redo2,
+  "#fullscreen": Maximize,
+  "#protectBadge": LockKeyhole,
+  "#aboutLogo": FilePenLine,
+  "#aboutPrivate": ShieldCheck,
+  "#aboutOffline": WifiOff,
+  "#aboutOpen": Code,
+  "#aboutDocs": BookOpen,
+  "#aboutSource": Code,
+  "#closeAbout": X,
+  "#closeIcon": FileWarning,
+  "#keepTab": Undo,
+  "#discardTab": Trash2,
   "#toWord": FileText,
   "#toExcel": Sheet,
   "#toJpg": FileImage,
@@ -159,7 +177,6 @@ for (const [selector, icon] of Object.entries({
   "#applyProtect": Check,
 }))
   el(selector).prepend(svg(icon));
-el("#aboutDialog a").prepend(svg(CornerDownRight));
 el("strong").after(el(".documents"));
 const toolbar = el("#editor"),
   menu = el("#allTools");

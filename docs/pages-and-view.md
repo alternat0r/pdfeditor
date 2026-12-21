@@ -20,6 +20,10 @@ Click **5-page view** to see a group of pages. Use the arrows to move to the nex
 
 ![The 5-page view](images/five-pages.png)
 
+## Full screen
+
+Choose **View > Full screen**, or press **F12**. Press F12 or Esc to leave. Some browsers keep F12 for their developer tools; use the menu or F11 there.
+
 ## Zoom and dark mode
 
 While editing a single page, use **+** or **−** to zoom in or out. For a specific size, type a percentage from 10 to 500 in the zoom box and press **Enter**. Click **Fit width** to return to the default view.

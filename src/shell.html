@@ -4,6 +4,28 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   /><title>pdfeditor</title>
+  <meta
+    name="description"
+    content="Edit, sign, merge, convert and protect PDF files in your browser. Your files stay on your device."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alternat0r.github.io/pdfeditor/" />
+  <meta property="og:title" content="pdfeditor: free PDF editor" />
+  <meta
+    property="og:description"
+    content="Edit, sign, merge, convert and protect PDF files in your browser. Your files stay on your device."
+  />
+  <meta
+    property="og:image"
+    content="https://alternat0r.github.io/pdfeditor/social.png"
+  />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="pdfeditor showing a sample PDF being edited"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#096855" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="pdfeditor" />
@@ -71,6 +93,7 @@
     ><button id="install" aria-label="Install pdfeditor" hidden>Install</button
     ><a href="./index.html" download="pdfeditor.html" id="offline"
       ><span>Download offline app</span></a
+    ><button id="protectBadge" hidden><span></span></button
     ><button id="theme"></button
     ><button id="share" aria-label="Share document" hidden>
       <span>Share</span></button
@@ -79,26 +102,54 @@
     </button>
   </header>
   <dialog id="aboutDialog" aria-labelledby="aboutTitle">
-    <h2 id="aboutTitle">About pdfeditor</h2>
+    <button id="closeAbout" aria-label="Close" title="Close"></button>
+    <div id="aboutLogo" aria-hidden="true"></div>
+    <h2 id="aboutTitle">pdfeditor</h2>
     <p id="version">Version __VERSION__</p>
-    <p>View, edit, sign and merge PDF files in your browser.</p>
-    <p>Your files stay on this device. Nothing is uploaded.</p>
-    <p>
+    <p>Edit, sign, merge and convert PDF files in your browser.</p>
+    <ul>
+      <li id="aboutPrivate">Your files stay on this device</li>
+      <li id="aboutOffline">Works offline</li>
+      <li id="aboutOpen">Free and open source (GPLv3)</li>
+    </ul>
+    <nav>
       <a
+        id="aboutDocs"
+        href="https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md"
+        target="_blank"
+        rel="noopener"
+        >Documentation</a
+      >
+      <a
+        id="aboutSource"
         href="https://github.com/alternat0r/pdfeditor"
         target="_blank"
         rel="noopener"
-        >Source code and help on GitHub</a
+        >Source code</a
       >
-    </p>
-    <button id="closeAbout">Close</button>
+    </nav>
   </dialog>
+  <dialog
+    id="closeDialog"
+    aria-labelledby="closeTitle"
+    aria-describedby="closeMessage"
+  >
+    <div id="closeIcon" aria-hidden="true"></div>
+    <h2 id="closeTitle">Discard unsaved changes?</h2>
+    <p id="closeMessage"></p>
+    <footer>
+      <button id="keepTab" autofocus>Keep editing</button
+      ><button id="discardTab">Discard and close</button>
+    </footer>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
   <div hidden>
     <button id="toWord" data-convert="docx">Convert to Word</button>
     <button id="toExcel" data-convert="xlsx">Convert to Excel</button>
     <button id="toJpg" data-convert="jpg">Convert to JPG</button>
     <button id="toText" data-convert="txt">Convert to Text</button>
     <button id="protect">Password protect</button>
+    <button id="fullscreen">Full screen</button>
   </div>
   <dialog id="protectDialog" aria-labelledby="protectTitle">
     <form id="protectForm" autocomplete="off">

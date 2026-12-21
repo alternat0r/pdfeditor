@@ -32,7 +32,7 @@ The menu bar lists the available actions. Items that don't apply right now are g
 | **Tools**  | [Convert and password protect](convert-and-protect.md)                             |
 | **Help**   | This documentation and About                                                       |
 
-The most used actions also have buttons in the toolbar below the menu bar.
+The most used actions also have buttons in the toolbar below the menu bar. On a computer, a few page commands, such as **Find & replace**, **Insert blank page**, **Move earlier**, **Move later** and **Save this page**, are only in the menus.
 
 ![The File menu](images/file-menu.png)
 

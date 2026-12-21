@@ -1535,29 +1535,6 @@ body:has(#pan.active) #sheet {
   border-top: 1px solid var(--edge);
   margin: 4px 0;
 }
-#aboutDialog {
-  width: min(400px, 92vw);
-  background: var(--paper);
-  color: var(--text);
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  padding: 22px;
-}
-#aboutDialog::backdrop {
-  background: #061a2180;
-}
-#aboutDialog h2 {
-  margin: 0 0 12px;
-  font-size: 21px;
-}
-#aboutDialog p {
-  font-size: 14px;
-  margin-bottom: 10px;
-}
-#closeAbout {
-  float: right;
-  border-color: var(--edge);
-}
 @media (max-width: 650px) {
   #menubar {
     justify-content: space-between;
@@ -1575,45 +1552,6 @@ body:has(#pan.active) #sheet {
   #menubar > button,
   .menu button {
     min-height: 44px;
-  }
-}
-/* Desktop: two toolbar rows, with names on the buttons used most. */
-@media (min-width: 901px) and (pointer: fine) {
-  #editor:not(.overview) {
-    flex-wrap: wrap;
-    row-gap: 4px;
-    overflow: visible;
-  }
-  #editor:not(.overview) nav {
-    flex-basis: 100%;
-    justify-content: center;
-  }
-  body
-    #editor:not(.overview)
-    :is(
-      #append,
-      #left,
-      #right,
-      #rotate,
-      #remove,
-      #split,
-      #insert,
-      #editingTools [data-mode="Text"],
-      #editingTools [data-mode="Edit"],
-      #editingTools [data-mode="Pen"],
-      #editingTools [data-mode="Highlight"]
-    ) {
-    font-size: 13px;
-    gap: 6px;
-    padding-inline: 8px;
-  }
-}
-/* Undo and redo keep their icons until there is room, so the row never wraps. */
-@media (min-width: 1440px) and (pointer: fine) {
-  body #editor:not(.overview) :is(#undo, #redo) {
-    font-size: 13px;
-    gap: 6px;
-    padding-inline: 8px;
   }
 }
 #protectDialog {
@@ -1664,5 +1602,255 @@ body:has(#pan.active) #sheet {
 @media (max-width: 400px) {
   #menubar > button {
     padding-inline: 4px;
+  }
+}
+/* Menus share the title row, so there is only one row above the tools. */
+header #menubar {
+  flex: none;
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+header #menubar button {
+  border-color: transparent;
+  background: none;
+  min-width: 0;
+}
+header #menubar button:enabled:hover,
+header #menubar > button[aria-expanded="true"] {
+  background: var(--soft);
+}
+header strong {
+  margin-right: 0;
+}
+body:has(#editor:not([hidden])) header #menubar {
+  margin-right: 0;
+}
+body:has(#editor:not([hidden])) header #menubar > button {
+  padding-inline: 6px;
+}
+body:has(#editor:not([hidden])) header #menubar > button svg {
+  display: none;
+}
+@media (max-width: 1300px) {
+  body:has(#editor:not([hidden])) header strong {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 900px) {
+  header,
+  body:has(#editor:not([hidden])) header {
+    flex-wrap: wrap;
+  }
+  header #menubar {
+    order: 10;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  body:has(#editor:not([hidden])) header .documents {
+    flex: 1 1 0;
+  }
+}
+/* Desktop: one toolbar row, with names under the tools used most. Commands that
+   are only page management stay in the menus. */
+@media (min-width: 901px) and (pointer: fine) {
+  body #editor:not(.overview) :is(#blank, #find, #left, #right, #split) {
+    display: none;
+  }
+  body #editor:not(.overview) {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 4px;
+  }
+  body #editor:not(.overview) section {
+    padding-left: 4px;
+  }
+  body #editor:not(.overview) :is(nav, section) button:not(.assetArrow) {
+    min-height: 42px;
+    padding: 2px 4px;
+  }
+  body
+    #editor:not(.overview)
+    :is(
+      #append,
+      #rotate,
+      #remove,
+      #undo,
+      #redo,
+      #forms,
+      #insert,
+      [data-mode="Text"],
+      [data-mode="Edit"],
+      [data-mode="Pen"],
+      [data-mode="Highlight"]
+    ) {
+    flex-direction: column;
+    justify-content: center;
+    font-size: 11px;
+    line-height: 1.2;
+    gap: 2px;
+  }
+  body #editor:not(.overview) #size {
+    width: 48px;
+  }
+  body #editor:not(.overview) #zoom {
+    width: 48px;
+  }
+}
+#protectBadge {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  #protectBadge span {
+    display: none;
+  }
+}
+#toast {
+  position: fixed;
+  z-index: 20;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92vw;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--paper);
+  box-shadow: 0 8px 28px #0004;
+  font-size: 14px;
+}
+#closeDialog,
+#aboutDialog {
+  width: min(400px, 92vw);
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: 28px 24px 22px;
+  text-align: center;
+  box-shadow: 0 18px 60px #0004;
+}
+#closeDialog::backdrop,
+#aboutDialog::backdrop {
+  background: #061a2199;
+}
+#closeDialog h2,
+#aboutDialog h2 {
+  margin: 12px 0 4px;
+  font-size: 21px;
+}
+#closeDialog p,
+#aboutDialog p {
+  font-size: 14px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+#closeIcon svg,
+#aboutLogo svg {
+  width: 64px;
+  height: 64px;
+  padding: 14px;
+  border-radius: 18px;
+}
+#aboutLogo svg {
+  background: var(--accent);
+  color: var(--on);
+}
+#closeIcon svg {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+}
+#closeDialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+#closeDialog button {
+  flex: 1;
+  white-space: nowrap;
+  border-color: var(--edge);
+}
+#keepTab {
+  background: var(--accent);
+  color: var(--on);
+}
+#discardTab {
+  color: var(--danger);
+}
+#closeAbout {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px;
+}
+#aboutDialog #version {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+#aboutDialog ul {
+  list-style: none;
+  margin: 16px 0;
+  padding: 12px 16px;
+  text-align: left;
+  background: var(--bg);
+  border-radius: 12px;
+  font-size: 13px;
+}
+#aboutDialog li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+}
+#aboutDialog li svg {
+  color: var(--accent);
+}
+#aboutDialog nav {
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#aboutDialog a {
+  border-color: var(--edge);
+}
+/* Tighter below 1440px, so wider system fonts still fit on one row. */
+@media (min-width: 901px) and (max-width: 1439px) and (pointer: fine) {
+  body #editor:not(.overview) {
+    gap: 1px;
+    padding-inline: 2px;
+  }
+  body #editor:not(.overview) :is(nav, section) {
+    gap: 1px;
+  }
+  body #editor:not(.overview) section {
+    padding-left: 1px;
+  }
+  body #editor:not(.overview) :is(nav, section) button:not(.assetArrow) {
+    padding-inline: 2px;
+  }
+  body #editor:not(.overview) section button.assetArrow {
+    width: 14px;
+    margin-left: -2px;
+  }
+  body #editor:not(.overview) #color {
+    width: 36px;
+  }
+  body #editor:not(.overview) #pages {
+    width: 92px;
   }
 }

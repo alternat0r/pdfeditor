@@ -47,6 +47,7 @@ import {
   FileImage,
   FileType,
   LockKeyhole,
+  Maximize,
 } from "lucide";
 const docs = "https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md";
 const $ = (id) => document.getElementById(id);
@@ -96,6 +97,7 @@ const menus = [
       ["5-page view", LayoutGrid, "#overview", "doc"],
       null,
       ["Light or dark mode", SunMoon, "#theme"],
+      ["Full screen (F12)", Maximize, "#fullscreen"],
     ],
   ],
   [
@@ -149,7 +151,7 @@ const menus = [
 const bar = document.createElement("div");
 bar.id = "menubar";
 bar.setAttribute("role", "menubar");
-document.querySelector("header").after(bar);
+document.querySelector("header strong").after(bar);
 const titles = [];
 
 function available(selector, need) {
@@ -266,4 +268,3 @@ bar.addEventListener("keydown", (e) => {
 });
 
 $("closeAbout").onclick = () => $("aboutDialog").close();
-$("closeAbout").prepend(svg(X));

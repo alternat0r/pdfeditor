@@ -48,7 +48,7 @@ try {
   assert.equal(await p.locator(".linkHotspot").count(), 4);
   await p.locator(".linkHotspot").last().click();
   assert.equal(await p.inputValue("#pages"), "2");
-  await p.click("#left");
+  await p.dispatchEvent("#left", "click");
   await p.selectOption("#pages", "0");
   await p.waitForSelector(".linkHotspot");
   await p.locator(".linkHotspot").last().click();

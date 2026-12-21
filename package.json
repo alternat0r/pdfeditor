@@ -12,7 +12,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node tests/run.mjs",
-    "screenshots": "node scripts/screenshots.mjs",
+    "screenshots": "node scripts/screenshots.mjs && node scripts/social-card.mjs",
     "format": "prettier --write ."
   },
   "devDependencies": {

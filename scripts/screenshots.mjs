@@ -156,7 +156,7 @@ try {
   await p.click("#overview");
   await p.waitForSelector("#sheet");
 
-  await p.click("#find");
+  await p.dispatchEvent("#find", "click");
   await p.fill("#query", "sample");
   await p.click("#search");
   await p.waitForSelector("#results option", { state: "attached" });

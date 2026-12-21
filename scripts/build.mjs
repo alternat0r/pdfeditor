@@ -46,6 +46,8 @@ const html =
     .join("");
 fs.mkdirSync("dist", { recursive: true });
 fs.writeFileSync("dist/index.html", html);
+// Shown when the address is shared. Not needed offline, so not cached.
+fs.copyFileSync("public/social.png", "dist/social.png");
 const assets = [
   "manifest.webmanifest",
   "icon-180.png",

@@ -115,6 +115,7 @@ function activate(tab) {
     $("stage").replaceChildren();
     clearThumbnails();
     $("editor").hidden = $("save").hidden = $("share").hidden = true;
+    showProtection();
     $("welcome").hidden = false;
     $("name").textContent = $("msg").textContent = "";
     return;
@@ -125,9 +126,22 @@ function activate(tab) {
   render();
   tab.row.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
+const closeDialog = $("closeDialog");
+let closing;
 function closeTab(tab) {
-  if (dirty(tab) && !confirm(`Close ${tab.title} and discard unsaved changes?`))
-    return;
+  if (!dirty(tab)) return removeTab(tab);
+  closing = tab;
+  $("closeMessage").textContent =
+    `${tab.title} has changes you haven't saved. Closing it discards them.`;
+  closeDialog.showModal();
+  $("keepTab").focus();
+}
+$("keepTab").onclick = () => closeDialog.close();
+$("discardTab").onclick = () => {
+  closeDialog.close();
+  removeTab(closing);
+};
+function removeTab(tab) {
   const i = tabs.indexOf(tab);
   tabs.splice(i, 1);
   tab.row.remove();
@@ -684,6 +698,20 @@ async function showGroup(id) {
     }),
   );
 }
+function showProtection(tab) {
+  const badge = $("protectBadge"),
+    text = tab?.readOnly ? "View only" : tab?.protect ? "Protected" : "";
+  badge.hidden = !text;
+  if (!text) return;
+  badge.querySelector("span").textContent = text;
+  badge.title = tab.readOnly
+    ? "This PDF restricts changes, so you can only view it"
+    : "Saved and shared copies need the password";
+  badge.setAttribute("aria-label", `${text}. ${badge.title}`);
+}
+$("protectBadge").onclick = () => {
+  if (!active.readOnly) $("protect").click();
+};
 async function render() {
   const id = ++version;
   let page = list[at];
@@ -692,10 +720,7 @@ async function render() {
   $("editor").hidden = false;
   $("editor").classList.toggle("readOnly", !!active.readOnly);
   $("save").hidden = $("share").hidden = !!active.readOnly;
-  if (active.readOnly) $("msg").textContent = "Protected PDF · View only";
-  else if (active.protect)
-    $("msg").textContent =
-      "Password protected · Saved and shared copies need the password.";
+  showProtection(active);
   $("name").textContent = page.name;
   $("pages").replaceChildren(
     ...list.map((_, i) => new Option(`Page ${i + 1} of ${list.length}`, i)),
@@ -1180,6 +1205,24 @@ async function exportPdf(pages, tab = active) {
   return protect ? protect(result) : result;
 }
 setupShare(() => ({ pages: list, name: active.name, tab: active }), exportPdf);
+let toastTimer;
+function notify(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 5000);
+}
+const toggleFullscreen = () =>
+  (document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen()
+  )?.catch(() => notify("Full screen isn't available in this browser."));
+$("fullscreen").onclick = toggleFullscreen;
+window.addEventListener("keydown", (e) => {
+  if (e.key !== "F12" || e.repeat) return;
+  e.preventDefault();
+  toggleFullscreen();
+});
 setupTools({
   current: () => active,
   exportPdf,
@@ -1189,6 +1232,11 @@ setupTools({
     tab.saved = null; // The saved copy no longer matches.
     markChanges(tab);
     if (tab === active) render();
+    notify(
+      protector
+        ? "Password set. Saved and shared copies will need it."
+        : "Password removed. Save the PDF to make an unprotected copy.",
+    );
   },
 });
 async function save(pages) {

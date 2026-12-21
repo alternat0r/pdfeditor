@@ -6,7 +6,8 @@ import { pathToFileURL } from "node:url";
 assert(fs.existsSync("dist/index.html"), "missing portable editor");
 const b = await chromium.launch({ channel: "chrome" });
 try {
-  const p = await b.newPage({ offline: true });
+  const offline = await b.newContext({ offline: true });
+  const p = await offline.newPage();
   p.setDefaultTimeout(5000);
   p.on("pageerror", console.error);
   p.on("dialog", (d) => d.dismiss());
@@ -110,7 +111,7 @@ try {
   await p.waitForFunction(
     () =>
       document.querySelector("#sheet")?.width >
-      document.querySelector("#sheet").height,
+      document.querySelector("#sheet")?.height,
   );
   await p.locator("#sheet").screenshot({ path: "dist-preview.png" });
   for (const tool of ["Pen", "Highlight", "Image"]) {
@@ -124,6 +125,21 @@ try {
     await p.mouse.move(box.x + 240, box.y + 140, { steps: 8 });
     await p.mouse.up();
   }
+  await p.click("#reuse");
+  assert.equal(await p.locator("#recent .asset").count(), 2);
+  await p.locator("#recent .store").first().click();
+  await p.waitForSelector("#saved .asset");
+  await p.locator("#recent .store").last().click();
+  await p.waitForFunction(
+    () => document.querySelectorAll("#saved .asset").length === 2,
+  );
+  await p.click("#closeLibrary");
+  await p.setInputFiles("#files", { ...file, name: "another.pdf" });
+  await p.waitForSelector('.doc-tab:has-text("another.pdf")');
+  await p.click("#reuse");
+  await p.locator("#recent .place").first().click();
+  await p.click("#sheet", { position: { x: 100, y: 120 } });
+  assert(await p.isEnabled("#undo"));
   const [single] = await Promise.all([
     p.waitForEvent("download"),
     p.click("#split"),
@@ -134,6 +150,31 @@ try {
     ).getPageCount(),
     1,
   );
+  const fresh = await p.context().newPage();
+  fresh.setDefaultTimeout(5000);
+  await fresh.goto(pathToFileURL("dist/index.html").href);
+  await fresh.setInputFiles("#files", file);
+  await fresh.click("#reuse");
+  for (const kind of ["Signature", "Image"]) {
+    await fresh
+      .locator("#saved .asset")
+      .filter({ hasText: kind })
+      .locator(".place")
+      .first()
+      .click();
+    await fresh.click("#sheet", {
+      position: { x: 120, y: kind === "Signature" ? 150 : 320 },
+    });
+    await fresh.click("#reuse");
+    await fresh
+      .locator("#saved .asset")
+      .filter({ hasText: kind })
+      .locator(".forget")
+      .first()
+      .click();
+  }
+  await fresh.waitForFunction(() => !document.querySelector("#saved .asset"));
+  console.log("Offline signature and image reuse passed");
   const { createServer } = await import("node:http");
   const server = createServer((req, res) => {
     const js = req.url === "/pdfeditor/sw.js";

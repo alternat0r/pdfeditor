@@ -87,7 +87,7 @@
       <button data-mode="Text" class="active">Text</button
       ><button data-mode="Pen">Pen / Sign</button
       ><button data-mode="Highlight">Highlight</button
-      ><button id="insert">Image</button
+      ><button id="insert">Image</button><button id="reuse">Reuse</button
       ><input id="color" type="color" value="#1457ae" aria-label="Ink" /><input
         id="size"
         type="number"
@@ -109,6 +109,24 @@
   </div>
   <div role="status" id="msg"></div>
   <div id="workspace">
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <button
+        id="closeLibrary"
+        aria-label="Close library"
+        title="Close library"
+      ></button>
+      <h2 id="libraryTitle">Signatures and images</h2>
+      <p>Choose an item, then click the PDF or drag a box to set its size.</p>
+      <h3>From open PDFs</h3>
+      <div id="recent"></div>
+      <small
+        >Save only on a private device. Anyone using this browser profile could
+        reuse saved items.</small
+      >
+      <h3>Saved in this browser</h3>
+      <div id="saved"></div>
+      <div role="status" id="libraryStatus"></div>
+    </dialog>
     <aside id="sidebar" aria-label="Page thumbnails" hidden>
       <div id="pageCount"></div>
       <div id="thumbs"></div>

@@ -3,6 +3,8 @@ import {
   FilePenLine,
   LayoutGrid,
   PanelLeft,
+  Library,
+  X,
   Minus,
   Plus,
   MoveHorizontal,
@@ -51,6 +53,8 @@ for (const [selector, icon] of Object.entries({
   "[data-mode=Pen]": PenLine,
   "[data-mode=Highlight]": Highlighter,
   "#insert": Image,
+  "#reuse": Library,
+  "#closeLibrary": X,
   "#undo": Undo2,
   "#redo": Redo2,
 }))

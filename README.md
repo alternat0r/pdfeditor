@@ -49,6 +49,16 @@ Hover over a toolbar icon to see its name. On a small screen, swipe the toolbar 
 
 You can also rotate or delete the selected page. Use **Undo** to reverse a change or **Redo** to put it back.
 
+## Reuse a signature or image
+
+1. Draw a signature with **Pen / Sign** or place a picture with **Image**.
+2. Click **Reuse** to see signatures and images added in your open tabs. Consecutive pen strokes on the same page appear together.
+3. Click a preview, then click the page to place it. Drag a box instead to choose the size.
+
+Click **Save for later** to keep a copy in this browser. Only do this on a private device. **Remove** deletes the saved copy without changing your PDFs. Clearing browser data also removes saved items. The website and downloaded app have separate storage.
+
+The editor can't extract signatures or pictures that were already part of a PDF when you opened it.
+
 ## Use it offline
 
 1. Open the [web version](https://alternat0r.github.io/pdfeditor/) while you're online.

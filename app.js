@@ -1,4 +1,5 @@
 import "./ui.js";
+import { setupLibrary } from "./library.js";
 import { createElement, FileText, X } from "lucide";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
@@ -15,6 +16,11 @@ let list = [],
   picture,
   busy = false;
 const tabs = [];
+setupLibrary(tabs, paint, (asset) => {
+  picture = asset;
+  select("Image");
+  $("hint").textContent = "Click to place or drag to resize";
+});
 let active,
   past = [],
   future = [];
@@ -606,6 +612,23 @@ async function render() {
     c.onpointerup = (e) => {
       if (mark && e.isPrimary) {
         mark.points.push(point(e));
+        if (mark.mode === "Image") {
+          const [x, y] = mark.points[0],
+            [u, v] = mark.points.at(-1);
+          if (Math.abs(u - x) < 2 || Math.abs(v - y) < 2) {
+            const w = Math.min(
+                vp.width * 0.28,
+                (vp.height * 0.22 * mark.picture.width) / mark.picture.height,
+              ),
+              h = (w * mark.picture.height) / mark.picture.width;
+            const left = Math.min(x, vp.width - w),
+              top = Math.min(y, vp.height - h);
+            mark.points = [
+              [left, top],
+              [left + w, top + h],
+            ];
+          }
+        }
         commit();
         mark = null;
       }

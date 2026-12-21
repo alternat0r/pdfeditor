@@ -76,7 +76,9 @@
       <button id="prevGroup" hidden>Previous 5</button
       ><span id="range" hidden></span
       ><button id="nextGroup" hidden>Next 5</button>
-      <button id="append">Append PDF</button
+      <button id="blank">Insert blank page</button
+      ><button id="find">Find &amp; replace</button
+      ><button id="append">Append PDF</button
       ><select id="pages" aria-label="Page"></select
       ><button id="left">Move earlier</button
       ><button id="right">Move later</button><button id="rotate">Rotate</button
@@ -84,7 +86,10 @@
       ><button id="split">Save this page</button>
     </nav>
     <section>
-      <button data-mode="Text" class="active">Text</button
+      <button data-mode="Move">Move image</button
+      ><button id="shapes">Shapes</button
+      ><button data-mode="Note">Annotate</button
+      ><button data-mode="Text" class="active">Text</button
       ><button data-mode="Pen">Pen / Sign</button
       ><button data-mode="Highlight">Highlight</button
       ><button id="insert">Image</button><button id="reuse">Reuse</button
@@ -109,6 +114,41 @@
   </div>
   <div role="status" id="msg"></div>
   <div id="workspace">
+    <dialog id="shapeMenu" aria-label="Shapes">
+      <button id="closeShapes" aria-label="Close shapes"></button>
+      <h2>Shapes</h2>
+      <p>Choose a shape, then drag on the page.</p>
+      <button data-mode="Rectangle">Rectangle</button
+      ><button data-mode="Ellipse">Ellipse</button
+      ><button data-mode="Line">Line</button
+      ><button data-mode="Arrow">Arrow</button>
+    </dialog>
+    <dialog id="finder" aria-label="Find and replace">
+      <button id="closeFind" aria-label="Close search"></button>
+      <h2>Find &amp; replace</h2>
+      <form id="searchForm">
+        <input
+          id="query"
+          aria-label="Find text"
+          placeholder="Find text (case sensitive)"
+          required
+        /><button id="search">Find</button>
+      </form>
+      <p id="matchStatus" role="status"></p>
+      <select id="results" size="5" aria-label="Matches"></select>
+      <button id="jump">Go to page</button
+      ><input
+        id="replacement"
+        aria-label="Replace with"
+        placeholder="Replace with (leave empty to delete)"
+      />
+      <button id="replace">Replace</button
+      ><button id="replaceAll">Replace all editable</button>
+      <p>
+        Checks text and notes in this tab. Some PDF fonts and split text are
+        read-only. Longer text can overlap. Review your changes before saving.
+      </p>
+    </dialog>
     <dialog id="library" aria-labelledby="libraryTitle">
       <button
         id="closeLibrary"

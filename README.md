@@ -42,12 +42,24 @@ Hover over a toolbar icon to see its name. On a small screen, swipe the toolbar 
 | --- | --- |
 | Draw a signature | Select **Pen / Sign** and draw on the page. |
 | Highlight a passage | Select **Highlight** and drag across the text. |
-| Add a picture | Click **Image**, choose a PNG or JPEG, then drag a box on the page. |
+| Draw a shape | Choose an ink color, click **Shapes**, then pick a rectangle, ellipse, line or arrow. Drag on the page to draw it. |
+| Add a note | Click **Annotate**, click the page and type a note. Press Enter to add it on a yellow background. |
+| Add a picture | Click **Image**, choose a PNG or JPEG, then click the page or drag a box to set its size. |
+| Move a picture | Drag the picture after placing it. To move it later, select **Move image** first. This also works for reused signatures. |
+| Insert a blank page | Click **Insert blank page** to add a page after the current one. It matches the current page's size and orientation. |
 | Combine PDFs | Click **Append PDF** to add one or more files to the end of the current document. |
 | Change the page order | Choose a page, then click **Move earlier** or **Move later**. |
 | Save one page as a PDF | Choose the page and click **Save this page**. |
 
 You can also rotate or delete the selected page. Use **Undo** to reverse a change or **Redo** to put it back.
+
+## Find and replace text
+
+Click **Find & replace**, type the exact text and click **Find**. Capital letters matter. Select a result to jump to its page or enter new text and click **Replace**. **Replace all editable** changes all supported matches in the current tab. Use **Undo** to reverse the change.
+
+You can change text and notes added in this session. For existing PDF text, replacement supports basic Latin text in simple Helvetica, Times or Courier fonts. Some PDFs split words into separate pieces or use custom fonts. The editor marks unsupported matches as read-only. Scans without a text layer aren't searchable.
+
+Check the result before saving. Replacing words doesn't reflow paragraphs, so longer text may overlap nearby content.
 
 ## Reuse a signature or image
 
@@ -69,7 +81,7 @@ The whole editor fits in one file. You can copy it to another computer. To get a
 
 ## Before you share a PDF
 
-- You can add text, but you can't change the original words. The editor saves your notes and drawings as images on the page.
+- The editor saves added notes, text and drawings as images on the page. They won't be editable as text when you reopen the saved PDF.
 - **Drawing over private information does not remove it.** Use a dedicated redaction tool to remove sensitive text.
 - The editor can't open password-protected PDFs.
 - Check the saved copy before sharing it. Forms and bookmarks may not carry over, and editing a digitally signed PDF can invalidate its signature.

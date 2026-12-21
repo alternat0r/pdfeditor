@@ -1,4 +1,5 @@
 import "./ui.js";
+import { setupFind } from "./find.js";
 import { setupLibrary } from "./library.js";
 import { createElement, FileText, X } from "lucide";
 import { getDocument } from "pdfjs-dist";
@@ -183,22 +184,80 @@ function update(fields) {
   change(list.map((p, i) => (i === at ? { ...p, ...fields } : p)));
 }
 $("rotate").onclick = () => update({ angle: (list[at].angle + 90) % 360 });
+const loadView = (data) =>
+  getDocument({
+    data,
+    isEvalSupported: false,
+    useWasm: false,
+    useWorkerFetch: false,
+  }).promise;
+setupFind(
+  () => list,
+  loadView,
+  (next, index) => {
+    active.grid = false;
+    if (next === list) {
+      at = index;
+      render();
+    } else change(next, index);
+  },
+);
+$("blank").onclick = async () => {
+  const page = list[at];
+  $("blank").disabled = true;
+  try {
+    const pdf = await page.view.getPage(page.n + 1),
+      vp = pdf.getViewport({ scale: 1, rotation: page.angle });
+    const src = await PDFDocument.create();
+    src.addPage([vp.width, vp.height]);
+    const view = await loadView(await src.save());
+    if (page !== list[at]) return;
+    const next = list.slice();
+    next.splice(at + 1, 0, {
+      src,
+      view,
+      n: 0,
+      angle: 0,
+      name: page.name,
+      marks: [],
+    });
+    select("Text");
+    change(next, at + 1);
+  } catch {
+    $("msg").textContent = "Unable to insert a blank page.";
+  } finally {
+    $("blank").disabled = false;
+  }
+};
+$("shapes").onclick = () => $("shapeMenu").showModal();
+$("closeShapes").onclick = () => $("shapeMenu").close();
 function select(tool) {
   mode = tool;
+  $("shapes").classList.toggle(
+    "active",
+    !!document.querySelector(`#shapeMenu [data-mode="${tool}"]`),
+  );
   $("insert").classList.toggle("active", tool === "Image");
   document
     .querySelectorAll("[data-mode]")
     .forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
-  $("hint").textContent = {
-    Text: "Click the page to add text",
-    Image: "Drag a box to place your image",
-    Pen: "Draw or sign on the page",
-    Highlight: "Drag across the area to highlight",
-  }[mode];
+  $("hint").textContent =
+    {
+      Text: "Click the page to add text",
+      Image: "Drag a box to place your image",
+      Pen: "Draw or sign on the page",
+      Highlight: "Drag across the area to highlight",
+      Note: "Click to add a note",
+      Move: "Drag an added image to move it",
+    }[mode] || `Drag to draw: ${mode}`;
 }
-document
-  .querySelectorAll("[data-mode]")
-  .forEach((b) => (b.onclick = () => select(b.dataset.mode)));
+document.querySelectorAll("[data-mode]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      $("shapeMenu").close();
+      select(b.dataset.mode);
+    }),
+);
 $("image").onchange = async (e) => {
   const target = active;
   try {
@@ -224,12 +283,7 @@ async function open(files, target) {
       const added = [];
       const bytes = new Uint8Array(await f.arrayBuffer()),
         src = await PDFDocument.load(bytes),
-        view = await getDocument({
-          data: bytes.slice(),
-          isEvalSupported: false,
-          useWasm: false,
-          useWorkerFetch: false,
-        }).promise;
+        view = await loadView(bytes.slice());
       src.getPages().forEach((page, n) =>
         added.push({
           src,
@@ -276,9 +330,44 @@ function paint(ctx, m) {
   const [x, y] = m.points[0],
     [u, v] = m.points.at(-1);
   ctx.fillStyle = ctx.strokeStyle = m.color;
-  if (m.mode === "Text") {
+  if (m.mode === "Text" || m.mode === "Note") {
     ctx.font = m.size + "px Arial";
+    if (m.mode === "Note") {
+      const w = ctx.measureText(m.text).width + 12;
+      ctx.fillStyle = "#fff1ab";
+      ctx.fillRect(x - 6, y - m.size, w, m.size * 1.45);
+      ctx.fillStyle = m.color;
+      ctx.fillRect(x - 6, y - m.size, 3, m.size * 1.45);
+      ctx.fillStyle = "#272315";
+    }
     ctx.fillText(m.text, x, y);
+  }
+  if (["Rectangle", "Ellipse", "Line", "Arrow"].includes(m.mode)) {
+    ctx.lineWidth = 2;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.beginPath();
+    if (m.mode === "Rectangle") ctx.rect(x, y, u - x, v - y);
+    else if (m.mode === "Ellipse")
+      ctx.ellipse(
+        (x + u) / 2,
+        (y + v) / 2,
+        Math.abs(u - x) / 2,
+        Math.abs(v - y) / 2,
+        0,
+        0,
+        Math.PI * 2,
+      );
+    else {
+      ctx.moveTo(x, y);
+      ctx.lineTo(u, v);
+      if (m.mode === "Arrow")
+        for (const offset of [-0.5, 0.5]) {
+          const angle = Math.atan2(v - y, u - x) + offset;
+          ctx.moveTo(u, v);
+          ctx.lineTo(u - 12 * Math.cos(angle), v - 12 * Math.sin(angle));
+        }
+    }
+    ctx.stroke();
   }
   if (m.mode === "Pen") {
     ctx.lineWidth = 2;
@@ -543,7 +632,7 @@ async function render() {
       };
       field.onblur = () => {
         field.remove();
-        select("Text");
+        select(note.mode);
         if (!field.value.trim() || page !== list[at]) return;
         note.text = field.value;
         const next = list.slice();
@@ -561,7 +650,57 @@ async function render() {
       field.focus({ preventScroll: true });
       $("hint").textContent = "Enter or click away to add text · Esc to cancel";
     }
-    let mark;
+    let mark, drag;
+    function startDrag(e) {
+      const pos = new DOMPoint(...point(e));
+      for (let i = page.marks.length - 1; i >= 0; i--) {
+        const image = page.marks[i];
+        if (image.mode !== "Image") continue;
+        const matrix = new DOMMatrix(vp.transform).multiply(
+          new DOMMatrix(image.inverse),
+        );
+        const [x, y] = image.points[0],
+          [u, v] = image.points.at(-1);
+        const scale = Math.min(
+          Math.abs(x - u) / image.picture.width,
+          Math.abs(y - v) / image.picture.height,
+        );
+        const a = matrix.transformPoint(
+            new DOMPoint(Math.min(x, u), Math.min(y, v)),
+          ),
+          b = matrix.transformPoint(
+            new DOMPoint(
+              Math.min(x, u) + scale * image.picture.width,
+              Math.min(y, v) + scale * image.picture.height,
+            ),
+          );
+        const left = Math.min(a.x, b.x),
+          right = Math.max(a.x, b.x),
+          top = Math.min(a.y, b.y),
+          bottom = Math.max(a.y, b.y);
+        if (pos.x < left || pos.x > right || pos.y < top || pos.y > bottom)
+          continue;
+        drag = {
+          i,
+          marks: page.marks.slice(),
+          move(event) {
+            const [px, py] = point(event),
+              dx = Math.max(-left, Math.min(vp.width - right, px - pos.x)),
+              dy = Math.max(-top, Math.min(vp.height - bottom, py - pos.y));
+            const delta = new DOMMatrix(vp.transform)
+              .inverse()
+              .transformPoint(new DOMPoint(dx, dy, 0, 0));
+            const inverse = image.inverse.slice();
+            inverse[4] += delta.x;
+            inverse[5] += delta.y;
+            this.marks[i] = { ...image, inverse };
+            this.moved = Math.hypot(dx, dy) > 0.1;
+          },
+        };
+        c.setPointerCapture(e.pointerId);
+        return;
+      }
+    }
     const point = (e) => {
       const r = c.getBoundingClientRect();
       return [
@@ -571,13 +710,14 @@ async function render() {
     };
     function redraw() {
       c.getContext("2d").drawImage(base, 0, 0);
-      overlay(c, page, vp, mark);
+      overlay(c, drag ? { marks: drag.marks } : page, vp, mark);
     }
     function commit() {
       update({ marks: [...page.marks, mark] });
     }
     c.onpointerdown = (e) => {
       if (!e.isPrimary || e.button) return;
+      if (mode === "Move") return startDrag(e);
       const inverse = Array.from(
         new DOMMatrix(vp.transform).inverse().toFloat64Array(),
       );
@@ -596,7 +736,7 @@ async function render() {
         size: Math.min(100, Math.max(6, +$("size").value)),
         picture: mode === "Image" ? picture : null,
       };
-      if (mode === "Text") {
+      if (mode === "Text" || mode === "Note") {
         e.preventDefault();
         const note = mark;
         mark = null;
@@ -604,15 +744,29 @@ async function render() {
       } else c.setPointerCapture(e.pointerId);
     };
     c.onpointermove = (e) => {
+      if (drag && e.isPrimary) {
+        drag.move(e);
+        redraw();
+        return;
+      }
       if (mark && e.isPrimary) {
         mark.points.push(point(e));
         redraw();
       }
     };
     c.onpointerup = (e) => {
+      if (drag && e.isPrimary) {
+        drag.move(e);
+        const done = drag;
+        drag = null;
+        if (done.moved) update({ marks: done.marks });
+        else redraw();
+        return;
+      }
       if (mark && e.isPrimary) {
         mark.points.push(point(e));
         if (mark.mode === "Image") {
+          select("Move");
           const [x, y] = mark.points[0],
             [u, v] = mark.points.at(-1);
           if (Math.abs(u - x) < 2 || Math.abs(v - y) < 2) {
@@ -634,6 +788,7 @@ async function render() {
       }
     };
     c.onpointercancel = () => {
+      drag = null;
       mark = null;
       redraw();
     };

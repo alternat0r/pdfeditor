@@ -175,6 +175,117 @@ try {
   }
   await fresh.waitForFunction(() => !document.querySelector("#saved .asset"));
   console.log("Offline signature and image reuse passed");
+  await fresh.click("#closeLibrary");
+  await fresh.click("#blank");
+  await fresh.waitForFunction(
+    () => document.querySelector("#pages").value === "1",
+  );
+  const drag = async (x, y, u, v) => {
+    const box = await fresh.locator("#sheet").boundingBox();
+    await fresh.mouse.move(box.x + x, box.y + y);
+    await fresh.mouse.down();
+    await fresh.mouse.move(box.x + u, box.y + v, { steps: 5 });
+    await fresh.mouse.up();
+  };
+  const pixel = (x, y) =>
+    fresh.evaluate(
+      ([x, y]) => {
+        const c = document.querySelector("#sheet");
+        return Array.from(
+          c
+            .getContext("2d")
+            .getImageData(
+              (x * c.width) / c.offsetWidth,
+              (y * c.height) / c.offsetHeight,
+              1,
+              1,
+            ).data,
+        );
+      },
+      [x, y],
+    );
+  for (const shape of ["Rectangle", "Ellipse", "Line", "Arrow"]) {
+    await fresh.click("#shapes");
+    await fresh.click(`[data-mode=${shape}]`);
+    await drag(40, 70, 240, 170);
+    await fresh.waitForSelector("#sheet");
+    if (shape === "Rectangle") assert.notEqual((await pixel(100, 70))[0], 255);
+  }
+  await fresh.click("[data-mode=Note]");
+  await fresh.click("#sheet", { position: { x: 110, y: 230 } });
+  await fresh.fill("#inlineText", "Check this");
+  await fresh.press("#inlineText", "Enter");
+  assert.deepEqual((await pixel(112, 204)).slice(0, 3), [255, 241, 171]);
+  await fresh.click("#find");
+  await fresh.fill("#query", "Check this");
+  await fresh.click("#search");
+  await fresh.fill("#replacement", "Approved note");
+  await fresh.click("#replace");
+  await fresh.waitForSelector("#finder", { state: "hidden" });
+  const red = await fresh.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 20;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "red";
+    ctx.fillRect(0, 0, 20, 20);
+    return c.toDataURL().split(",")[1];
+  });
+  await fresh.setInputFiles("#image", {
+    name: "red.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(red, "base64"),
+  });
+  await fresh.waitForSelector("#insert.active");
+  await drag(60, 320, 140, 400);
+  await fresh.waitForSelector("#sheet");
+  await drag(90, 350, 290, 350);
+  await fresh.waitForSelector("#sheet");
+  assert.deepEqual(await pixel(90, 350), [255, 255, 255, 255]);
+  assert.deepEqual(await pixel(290, 350), [255, 0, 0, 255]);
+  await fresh.click("#find");
+  await fresh.fill("#query", "Original");
+  await fresh.click("#search");
+  await fresh.waitForSelector("#results option", { state: "attached" });
+  await fresh.fill("#replacement", "Changed");
+  await fresh.click("#replaceAll");
+  await fresh.waitForSelector("#finder", { state: "hidden" });
+  const [edited] = await Promise.all([
+    fresh.waitForEvent("download"),
+    fresh.click("#save"),
+  ]);
+  const exported = await PDFDocument.load(fs.readFileSync(await edited.path()));
+  assert.equal(exported.getPageCount(), 2);
+  const { decodePDFRawStream } = await import("pdf-lib");
+  const stream = exported.getPage(0).node.Contents();
+  const raw = stream.asArray
+    ? stream.asArray().map((ref) => exported.context.lookup(ref))
+    : [stream];
+  const content = raw
+    .map((s) => Buffer.from(decodePDFRawStream(s).decode()).toString())
+    .join("");
+  assert(
+    content.includes(Buffer.from("Changed").toString("hex").toUpperCase()),
+  );
+  assert(
+    !content.includes(Buffer.from("Original").toString("hex").toUpperCase()),
+  );
+  await fresh.setInputFiles("#files", {
+    ...file,
+    name: "export.pdf",
+    buffer: fs.readFileSync(await edited.path()),
+  });
+  await fresh.waitForSelector('.doc-tab:has-text("export.pdf")');
+  await fresh.click("#find");
+  await fresh.fill("#query", "Changed");
+  await fresh.click("#search");
+  await fresh.waitForSelector("#results option", { state: "attached" });
+  await fresh.click("#closeFind");
+  await fresh.selectOption("#pages", "1");
+  await fresh.waitForSelector("#sheet");
+  assert.deepEqual(await pixel(290, 350), [255, 0, 0, 255]);
+  console.log(
+    "Blank page, shapes, annotation, image movement and PDF text replacement passed",
+  );
   const { createServer } = await import("node:http");
   const server = createServer((req, res) => {
     const js = req.url === "/pdfeditor/sw.js";

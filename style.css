@@ -1,3 +1,65 @@
+#editor
+  :is(
+    #blank,
+    #find,
+    #shapes,
+    [data-mode="Note"],
+    [data-mode="Move"],
+    #append,
+    #reuse,
+    #insert
+  ) {
+  font-size: 0;
+  gap: 0;
+}
+#finder,
+#shapeMenu {
+  width: min(470px, 94vw);
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 20px;
+}
+#finder::backdrop,
+#shapeMenu::backdrop {
+  background: #07181e77;
+}
+#finder h2,
+#shapeMenu h2 {
+  margin: 0 0 12px;
+}
+#closeShapes,
+#closeFind {
+  float: right;
+}
+#finder p,
+#shapeMenu p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+#searchForm {
+  display: flex;
+  gap: 8px;
+}
+#finder input,
+#results {
+  width: 100%;
+  margin: 5px 0;
+  cursor: auto;
+  font-weight: 400;
+}
+#finder #replaceAll,
+#search {
+  background: var(--accent);
+  color: var(--on);
+}
+body:has([data-mode="Move"].active) #sheet {
+  cursor: move;
+}
+body:has([data-mode="Note"].active) #sheet {
+  cursor: text;
+}
 body:has(#editor:not([hidden])) {
   display: flex;
   flex-direction: column;
@@ -263,7 +325,15 @@ body:has(#insert.active) #editor center {
   touch-action: auto;
   cursor: pointer;
 }
-@media (max-width: 1250px) {
+@media (max-width: 1440px) {
+  #editor:not(.overview) nav button,
+  #editor:not(.overview) section button {
+    padding-inline: 5px;
+  }
+  #editor:not(.overview) #overview {
+    font-size: 0;
+    gap: 0;
+  }
   #editor:not(.overview) :is(section button, #append) {
     font-size: 0;
     gap: 0;

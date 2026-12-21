@@ -1,8 +1,18 @@
-# pdfeditor
+<h1 align="center">pdfeditor</h1>
 
-**[Open pdfeditor in your browser](https://alternat0r.github.io/pdfeditor/)**
+<p align="center">
+  <a href="https://alternat0r.github.io/pdfeditor/"><img src="https://img.shields.io/badge/Open_pdfeditor-096855?style=for-the-badge" height="40" alt="Open pdfeditor in your browser"></a>
+</p>
 
-Use pdfeditor to add notes, sign a PDF by hand, or combine several PDFs into one file. It runs in your browser, even offline. Your PDFs stay on your device. The app does not upload them.
+<h2 align="center"><a href="https://alternat0r.github.io/pdfeditor/">https://alternat0r.github.io/pdfeditor/</a></h2>
+
+<p align="center">
+  <a href="https://github.com/alternat0r/pdfeditor/actions/workflows/pages.yml"><img src="https://github.com/alternat0r/pdfeditor/actions/workflows/pages.yml/badge.svg?branch=main" alt="Build, tests and deployment status"></a>
+  <a href="#use-it-offline"><img src="https://img.shields.io/badge/works-offline-096855" alt="Works offline: see instructions"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="GNU GPL version 3 license"></a>
+</p>
+
+Edit text, add notes, sign documents by hand or combine PDFs in your browser. Your files stay on your device, even when you use the online version.
 
 ## Get started
 

@@ -193,6 +193,110 @@ try {
   }
   await fresh.waitForFunction(() => !document.querySelector("#saved .asset"));
   console.log("Offline signature and image reuse passed");
+  const direct = await offline.newPage();
+  direct.setDefaultTimeout(6000);
+  direct.on("pageerror", console.error);
+  await direct.goto(pathToFileURL("dist/index.html").href);
+  const nativeDoc = await PDFDocument.create(),
+    nativePage = nativeDoc.addPage([500, 640]);
+  nativePage.drawText("Invoice 123", { x: 40, y: 560, size: 20 });
+  nativePage.drawText("Keep this line", { x: 40, y: 500, size: 18 });
+  await direct.setInputFiles("#files", {
+    ...file,
+    buffer: Buffer.from(await nativeDoc.save()),
+  });
+  await direct.click("[data-mode=Edit]");
+  const target = direct.locator(".pdf-run").filter({ hasText: "Invoice 123" });
+  await target.click();
+  assert.equal(await direct.inputValue("#editExisting"), "Invoice 123");
+  await direct.fill("#editExisting", "Cancel me");
+  await direct.press("#editExisting", "Escape");
+  await target.click();
+  assert.equal(await direct.inputValue("#editExisting"), "Invoice 123");
+  await direct.fill("#editExisting", "Invoice 456");
+  await direct.press("#editExisting", "Enter");
+  await direct.waitForSelector('.pdf-run:has-text("Invoice 456")');
+  await direct.click("#undo");
+  await target.waitFor();
+  await direct.click("#redo");
+  await direct.waitForSelector('.pdf-run:has-text("Invoice 456")');
+  const [nativeSave] = await Promise.all([
+    direct.waitForEvent("download"),
+    direct.click("#save"),
+  ]);
+  const nativeBytes = fs.readFileSync(await nativeSave.path());
+  const nativeResult = await PDFDocument.load(nativeBytes);
+  assert.equal(
+    nativeResult.context
+      .enumerateIndirectObjects()
+      .filter(([, obj]) => obj.dict?.toString().includes("/Subtype /Image"))
+      .length,
+    0,
+  );
+  await direct.setInputFiles("#files", {
+    ...file,
+    name: "reopen.pdf",
+    buffer: nativeBytes,
+  });
+  await direct.waitForSelector('.doc-tab:has-text("reopen.pdf")');
+  await direct.click("[data-mode=Edit]");
+  await direct.waitForSelector('.pdf-run:has-text("Invoice 456")');
+  assert.equal(await target.count(), 0);
+  await direct.click("#find");
+  for (const [phrase, count] of [
+    ["Invoice 123", 0],
+    ["Invoice 456", 1],
+    ["Keep this line", 1],
+  ]) {
+    await direct.fill("#query", phrase);
+    await direct.click("#search");
+    await direct.waitForFunction(
+      (n) =>
+        document
+          .getElementById("matchStatus")
+          .textContent.startsWith(n + " matches"),
+      count,
+    );
+  }
+  await direct.click("#closeFind");
+  await direct.locator('.pdf-run:has-text("Keep this line")').click();
+  await direct.fill("#editExisting", "");
+  await direct.press("#editExisting", "Enter");
+  await direct.waitForFunction(
+    () => document.querySelectorAll(".pdf-run").length === 1,
+  );
+  console.log("Native text edit, undo, redo, save, reopen and deletion passed");
+  const printed = await offline.newPage();
+  await printed.setContent('<p style="font:24px Arial">Sample</p>');
+  await direct.setInputFiles("#files", {
+    ...file,
+    name: "printed.pdf",
+    buffer: await printed.pdf(),
+  });
+  await direct.waitForSelector('.doc-tab:has-text("printed.pdf")');
+  await direct.click("[data-mode=Edit]");
+  await direct.locator('.pdf-run:has-text("Sample")').first().click();
+  await direct.fill("#editExisting", "Updated");
+  await direct.click(".fallback");
+  await direct.waitForSelector('.pdf-run:has-text("Updated")');
+  console.log("Embedded font replacement using Helvetica passed");
+  await direct.click("[data-mode=Text]");
+  await direct.click("#sheet", { position: { x: 60, y: 240 } });
+  await direct.fill("#inlineText", "Selectable");
+  await direct.press("#inlineText", "Enter");
+  const [textDownload] = await Promise.all([
+    direct.waitForEvent("download"),
+    direct.click("#save"),
+  ]);
+  await direct.setInputFiles("#files", {
+    ...file,
+    name: "added.pdf",
+    buffer: fs.readFileSync(await textDownload.path()),
+  });
+  await direct.waitForSelector('.doc-tab:has-text("added.pdf")');
+  await direct.click("[data-mode=Edit]");
+  await direct.waitForSelector('.pdf-run:has-text("Selectable")');
+  console.log("Added text exported as editable text");
   await fresh.click("#closeLibrary");
   await fresh.click("#blank");
   await fresh.waitForFunction(

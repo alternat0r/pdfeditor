@@ -185,6 +185,62 @@ body:has(#editor:not([hidden])) {
 .asset .forget {
   color: var(--danger);
 }
+.edit-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.edit-layer .pdf-run {
+  position: absolute;
+  pointer-events: auto;
+  display: block;
+  font-size: 0;
+  color: transparent;
+  background: transparent;
+  min-height: 4px;
+  min-width: 4px;
+  padding: 0;
+  border: 1px dashed #0679bd99;
+  border-radius: 2px;
+  cursor: text;
+}
+.edit-layer button.pdf-run:enabled:hover,
+.edit-layer .pdf-run.editing {
+  background: #2aa6ff23;
+  border-color: #0871ad;
+  color: transparent;
+}
+.run-editor {
+  position: fixed;
+  z-index: 10;
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: min(420px, 95vw);
+  background: var(--paper);
+  padding: 10px;
+  box-shadow: 0 5px 22px #0003;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+}
+#editExisting {
+  width: 100%;
+  cursor: text;
+  font-size: 16px;
+}
+.run-editor button[type="submit"] {
+  background: var(--accent);
+  color: var(--on);
+}
+body:has(.edit-layer) #msg {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px;
+}
+body:has(.edit-layer) .paper {
+  container-type: normal !important;
+}
 #toolTip {
   position: fixed;
   width: max-content;

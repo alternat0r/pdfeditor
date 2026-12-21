@@ -1,10 +1,11 @@
 import "./ui.js";
+import { mountTextEditor } from "./native-text.js";
 import { setupFind } from "./find.js";
 import { setupLibrary } from "./library.js";
 import { createElement, FileText, X } from "lucide";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
-import { PDFDocument, degrees } from "pdf-lib";
+import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
 globalThis.pdfjsWorker = { WorkerMessageHandler };
 const $ = (id) => document.getElementById(id),
   canvas = () => document.createElement("canvas");
@@ -111,7 +112,7 @@ function closeTab(tab) {
   if (tab === active) activate(tabs[i] ?? tabs[i - 1]);
 }
 window.addEventListener("beforeunload", (e) => {
-  if (tabs.some(dirty) || $("inlineText")?.value.trim()) {
+  if (tabs.some(dirty) || $("inlineText")?.value.trim() || $("editExisting")) {
     e.preventDefault();
     e.returnValue = true;
   }
@@ -238,6 +239,10 @@ $("blank").onclick = async () => {
 $("shapes").onclick = () => $("shapeMenu").showModal();
 $("closeShapes").onclick = () => $("shapeMenu").close();
 function select(tool) {
+  if (mode === "Edit" && tool !== "Edit") {
+    document.querySelector(".edit-layer")?.remove();
+    $("msg").textContent = "";
+  }
   mode = tool;
   $("shapes").classList.toggle(
     "active",
@@ -250,6 +255,7 @@ function select(tool) {
   $("hint").textContent =
     {
       Text: "Click the page to add text",
+      Edit: "Click an outlined text object",
       Image: "Drag a box to place your image",
       Pen: "Draw or sign on the page",
       Highlight: "Drag across the area to highlight",
@@ -262,6 +268,7 @@ document.querySelectorAll("[data-mode]").forEach(
     (b.onclick = () => {
       $("shapeMenu").close();
       select(b.dataset.mode);
+      if (mode === "Edit") render();
     }),
 );
 $("image").onchange = async (e) => {
@@ -724,6 +731,7 @@ async function render() {
       update({ marks: [...page.marks, mark] });
     }
     c.onpointerdown = (e) => {
+      if (mode === "Edit") return;
       if (!e.isPrimary || e.button) return;
       if (mode === "Move") return startDrag(e);
       const inverse = Array.from(
@@ -802,6 +810,10 @@ async function render() {
     };
     redraw();
     $("stage").append(paper);
+    if (mode === "Edit")
+      mountTextEditor(paper, page, vp, loadView, (next) => {
+        if (id === version && list[at] === page) update(next);
+      });
   } catch (e) {
     if (id === version) {
       console.error(e);
@@ -814,6 +826,7 @@ async function save(pages) {
     full = pages === list;
   try {
     const out = await PDFDocument.create();
+    let font;
     for (const p of pages) {
       const [dest] = await out.copyPages(p.src, [p.n]);
       out.addPage(dest);
@@ -827,14 +840,54 @@ async function save(pages) {
         s = Math.min(2, 4096 / Math.max(vp.width, vp.height));
       c.width = Math.ceil(vp.width * s);
       c.height = Math.ceil(vp.height * s);
-      overlay(c, p, vp);
       const [x, y, r, t] = vp.viewBox;
-      dest.drawImage(await out.embedPng(c.toDataURL()), {
-        x,
-        y,
-        width: r - x,
-        height: t - y,
-      });
+      // Flush each run of raster annotations before the next text object to preserve stacking order.
+      let batch = [];
+      async function flush() {
+        if (!batch.length) return;
+        c.getContext("2d").clearRect(0, 0, c.width, c.height);
+        overlay(c, { marks: batch }, vp);
+        batch = [];
+        dest.drawImage(await out.embedPng(c.toDataURL()), {
+          x,
+          y,
+          width: r - x,
+          height: t - y,
+        });
+      }
+      for (const m of p.marks) {
+        if (m.mode !== "Text") {
+          batch.push(m);
+          continue;
+        }
+        font ??= await out.embedFont(StandardFonts.Helvetica);
+        try {
+          font.encodeText(m.text);
+        } catch {
+          batch.push(m);
+          continue;
+        }
+        await flush();
+        const transform = new DOMMatrix(m.inverse),
+          point = transform.transformPoint(new DOMPoint(...m.points[0]));
+        const color = rgb(
+          ...m.color
+            .slice(1)
+            .match(/../g)
+            .map((v) => parseInt(v, 16) / 255),
+        );
+        dest.drawText(m.text, {
+          font,
+          color,
+          x: point.x,
+          y: point.y,
+          size: m.size * Math.hypot(transform.a, transform.b),
+          rotate: degrees(
+            (Math.atan2(transform.b, transform.a) * 180) / Math.PI,
+          ),
+        });
+      }
+      await flush();
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 const result = await build({
   entryPoints: ["app.js"],
   bundle: true,
+  loader: { ".wasm": "binary" },
   minify: true,
   write: false,
   format: "iife",
@@ -18,7 +19,16 @@ const html =
     ) +
   "<script>" +
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") +
-  "</script>";
+  "</script>" +
+  ["LICENSE", "LICENSE.pdfium"]
+    .map(
+      (file) =>
+        `<template>${fs
+          .readFileSync("node_modules/@embedpdf/pdfium/" + file, "utf8")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")}</template>`,
+    )
+    .join("");
 fs.mkdirSync("dist", { recursive: true });
 fs.writeFileSync("dist/index.html", html);
 const key =

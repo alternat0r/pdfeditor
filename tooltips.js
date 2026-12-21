@@ -20,6 +20,7 @@ const help = {
   zoomIn: "Zoom in by 10 percentage points",
   zoomOut: "Zoom out by 10 percentage points",
   Text: "Click the page and type",
+  Edit: "Change or delete existing PDF text",
   Move: "Drag a placed image to reposition it",
   Note: "Click the page to add a yellow note",
   Pen: "Draw or sign freehand",
@@ -88,7 +89,7 @@ function show(button) {
       ) + "px";
   }, 320);
 }
-const control = (e) => e.target.closest?.("button,a#offline");
+const control = (e) => e.target.closest?.("button:not(.pdf-run),a#offline");
 document.addEventListener(
   "pointerover",
   (e) => {

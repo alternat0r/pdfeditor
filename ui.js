@@ -2,6 +2,7 @@ import "./tooltips.js";
 import {
   createElement,
   FilePenLine,
+  TextCursorInput,
   LayoutGrid,
   PanelLeft,
   Library,
@@ -78,6 +79,7 @@ for (const [selector, icon] of Object.entries({
   "#remove": Trash2,
   "#split": FileDown,
   "[data-mode=Text]": Type,
+  "[data-mode=Edit]": TextCursorInput,
   "[data-mode=Pen]": PenLine,
   "[data-mode=Highlight]": Highlighter,
   "#insert": Image,

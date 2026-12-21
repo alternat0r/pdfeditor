@@ -9,10 +9,20 @@ Use pdfeditor to add notes, sign a PDF by hand, or combine several PDFs into one
 Open [pdfeditor](https://alternat0r.github.io/pdfeditor/) in your browser. You don't need to install anything. To work without internet access, [download the offline app](#use-it-offline).
 
 1. Click **Open PDF files** or drag a PDF into the editor.
-2. Select **Text**, click anywhere on the page and type your note. Press **Enter** or click elsewhere to add it. Press **Esc** to cancel.
+2. Select **Edit text** to change existing words or **Add text** to type somewhere new.
 3. Click **Save PDF** to download an edited copy. Your original file stays unchanged.
 
 **Save before you close or refresh the tab.** The editor does not save your work automatically.
+
+## Edit existing PDF text
+
+1. Choose **Edit text**. Blue outlines show the text you can select.
+2. Click an outlined word or line and type your correction. Clear the field to delete the text.
+3. Press **Enter** or click **Apply**. Press **Esc** to cancel. Use **Undo** to reverse a change.
+
+This changes the text in the PDF itself. The editor tries to keep the original font. If the font lacks characters you need, **Use Helvetica** replaces the selected text in a different font for basic Latin text.
+
+PDFs often store a line in separate pieces. Edit one piece at a time and check the spacing. Longer text won't push other words out of the way. Scans, letters drawn as shapes and text inside nested graphics aren't editable with this tool.
 
 ## Work with several PDFs
 
@@ -81,7 +91,7 @@ The whole editor fits in one file. You can copy it to another computer. To get a
 
 ## Before you share a PDF
 
-- The editor saves added notes, text and drawings as images on the page. They won't be editable as text when you reopen the saved PDF.
+- **Add text** saves characters supported by Helvetica as selectable PDF text. Other characters, sticky notes and drawings are saved as images.
 - **Drawing over private information does not remove it.** Use a dedicated redaction tool to remove sensitive text.
 - The editor can't open password-protected PDFs.
 - Check the saved copy before sharing it. Forms and bookmarks may not carry over, and editing a digitally signed PDF can invalidate its signature.

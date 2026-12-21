@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@embedpdf/pdfium": "^2.15.1",
     "esbuild": "^0.28.2",
     "lucide": "^1.94.0",
     "pdf-lib": "^1.17.1",

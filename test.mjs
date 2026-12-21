@@ -54,18 +54,27 @@ try {
         document.querySelector("#editor").getBoundingClientRect().bottom < 108,
     ),
   );
-  await p.selectOption("#zoom", "1");
+  await p.waitForSelector("#sheet");
+  await p.fill("#zoom", "137");
+  await p.press("#zoom", "Enter");
+  await p.waitForFunction(
+    () => document.querySelector("#sheet")?.offsetWidth === 685,
+  );
+  await p.click("#zoomIn");
+  assert.equal(await p.inputValue("#zoom"), "147%");
+  await p.click("#zoomOut");
+  assert.equal(await p.inputValue("#zoom"), "137%");
   await p.locator(".doc-tab").nth(1).click();
   assert(await p.isDisabled("#undo"));
-  assert.equal(await p.inputValue("#zoom"), "0");
+  assert.equal(await p.inputValue("#zoom"), "Fit");
   await p.locator(".close-tab").first().click();
   assert.equal(await p.locator(".doc-tab").count(), 2);
   await p.locator(".doc-tab").first().click();
-  assert.equal(await p.inputValue("#zoom"), "1");
+  assert.equal(await p.inputValue("#zoom"), "137%");
   await p.click("#undo");
   await p.locator(".close-tab").nth(1).click();
   assert.equal(await p.locator(".doc-tab").count(), 1);
-  await p.selectOption("#zoom", "0");
+  await p.click("#fit");
   await p.setInputFiles("#appendFiles", file);
   await p.waitForSelector('#pages option[value="1"]', { state: "attached" });
   await p.selectOption("#pages", "0");

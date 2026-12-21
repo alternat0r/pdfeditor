@@ -95,12 +95,14 @@
         value="18"
         aria-label="Text size"
       /><button id="undo">Undo</button><button id="redo">Redo</button
-      ><select id="zoom" aria-label="Zoom">
-        <option value="0">Fit width</option>
-        <option value="1">100%</option>
-        <option value="1.5">150%</option>
-        <option value="2">200%</option>
-      </select>
+      ><button id="zoomOut">Zoom out</button
+      ><input
+        id="zoom"
+        aria-label="Zoom percentage"
+        inputmode="numeric"
+        title="Enter 10–500%"
+        value="Fit"
+      /><button id="zoomIn">Zoom in</button><button id="fit">Fit width</button>
     </section>
     <center><small id="hint">Click the page to add text</small></center>
   </div>

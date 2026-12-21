@@ -22,6 +22,8 @@ A dot next to the file name means you have unsaved changes. **Save PDF** downloa
 
 Click **5-page view** to see a group of pages. Use the arrows to move to the next or previous five. Click a preview to edit that page. Each tab remembers its view.
 
+Use **+** or **−** to zoom in or out. You can also type a percentage from 10 to 500 and press Enter. Click **Fit width** to return to the default view.
+
 ## Common tasks
 
 | Task | How to do it |

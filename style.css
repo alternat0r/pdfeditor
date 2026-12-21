@@ -1,3 +1,14 @@
+#editor :is(#zoomIn, #zoomOut, #fit) {
+  font-size: 0;
+  gap: 0;
+  padding: 4px 6px;
+}
+#editor #zoom {
+  width: 56px;
+  text-align: center;
+  cursor: text;
+  font-variant-numeric: tabular-nums;
+}
 body:has(#editor[hidden]) .documents,
 #name {
   display: none;

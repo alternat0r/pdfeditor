@@ -27,7 +27,7 @@ function newTab(pages) {
     at: 0,
     past: [],
     future: [],
-    zoom: "0",
+    zoom: "Fit",
     mode: "Text",
     color: "#1457ae",
     size: "18",
@@ -66,7 +66,7 @@ function activate(tab) {
   if (active)
     Object.assign(active, {
       at,
-      zoom: $("zoom").value,
+
       mode,
       picture,
       color: $("color").value,
@@ -131,7 +131,35 @@ $("pages").onchange = (e) => {
   at = +e.target.value;
   render();
 };
-$("zoom").onchange = () => render();
+const zoom = $("zoom");
+function setZoom(percent) {
+  const next =
+    percent === null
+      ? "Fit"
+      : Math.max(10, Math.min(500, Math.round(percent))) + "%";
+  zoom.value = next;
+  if (next === active.zoom) return;
+  active.zoom = next;
+  render();
+}
+zoom.onfocus = () => zoom.select();
+zoom.onblur = () => {
+  const value = zoom.value.trim().replace(/%$/, "");
+  if (!value || /^fit$/i.test(value)) setZoom(null);
+  else if (Number.isFinite(Number(value))) setZoom(Number(value));
+  else zoom.value = active.zoom;
+};
+zoom.onkeydown = (e) => {
+  if (e.key === "Escape") zoom.value = active.zoom;
+  if (["Escape", "Enter"].includes(e.key)) zoom.blur();
+};
+for (const [key, step] of [
+  ["zoomIn", 10],
+  ["zoomOut", -10],
+])
+  $(key).onclick = () =>
+    setZoom((parseInt(active.zoom) || active.fitPercent || 100) + step);
+$("fit").onclick = () => setZoom(null);
 function move(d) {
   const a = list.slice();
   a.splice(at + d, 0, ...a.splice(at, 1));
@@ -366,7 +394,13 @@ async function render() {
     select(mode);
     const pdf = await page.view.getPage(page.n + 1),
       vp = pdf.getViewport({ scale: 1, rotation: page.angle });
-    const width = +$("zoom").value * vp.width || Math.min(900, innerWidth - 32);
+    if (id !== version) return;
+    const fitWidth = Math.min(900, innerWidth - 32);
+    active.fitPercent = Math.round((100 * fitWidth) / vp.width);
+    const width =
+      active.zoom === "Fit"
+        ? fitWidth
+        : (parseInt(active.zoom) * vp.width) / 100;
     const scale = Math.min(
       (width * 2) / vp.width,
       4096 / Math.max(vp.width, vp.height),

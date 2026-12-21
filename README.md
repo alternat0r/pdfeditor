@@ -34,6 +34,24 @@ This changes the text in the PDF itself. The editor tries to keep the original f
 
 PDFs often store a line in separate pieces. Edit one piece at a time and check the spacing. Longer text won't push other words out of the way. Scans, letters drawn as shapes and text inside nested graphics aren't editable with this tool.
 
+## Forms
+
+Click **Forms** to switch to the form tools. Choose **Done** to return to the main toolbar.
+
+- **Fill a printed form:** Select **Text** and click where you want to type. You can also place a check mark, cross or dot. These marks stay on the page, but aren't interactive fields.
+- **Create a fillable form:** Choose **Text field**, **Checkbox** or **Dropdown**. Click to use the default size or drag a box on the page. Give the field a unique name. For a dropdown, enter one option per line. Click **Apply**.
+- **Change an existing field:** Choose **Edit fields** and click a blue outline. You can change the name, value, position, size and whether the field is required or read-only. You can also change existing radio selections and list boxes. Click **Delete** to remove a field.
+
+Click **Save PDF** to download the form. Open it in a PDF reader to fill in the fields. The editor supports standard PDF forms (AcroForms), not XFA forms. Check the saved copy if the original uses scripts or special fonts.
+
+## Add a clickable link
+
+1. Choose **Link**. Click a blank spot for a new label, or drag a box around existing text or an image.
+2. Choose **Website**, **Email address**, **Phone number** or **Page in this PDF**. Enter the destination or pick a page.
+3. Enter the link text, or leave it blank to keep the content under a drawn box visible. Click **Apply**.
+
+With **Link** selected, click a blue area to follow it. Use the pencil beside a new link to edit or delete it before saving. Internal links follow the destination page if you change the page order. Email and phone links depend on the PDF reader and the apps on your device.
+
 ## Change text you added
 
 With **Add text** selected, click the text again to change it. Press Enter to keep the change or Esc to cancel. Click the trash icon to delete it. Drag the text to move it. You can undo each change.
@@ -112,12 +130,20 @@ The editor can't extract signatures or pictures that were already part of a PDF 
 
 The whole editor fits in one file. You can copy it to another computer. To get a newer version, download the file again.
 
+## Share a document
+
+1. Click **Share** next to **Save PDF**. This uses the current tab, including edits you've applied.
+2. Choose **PDF**, **ZIP archive** or **Password-protected ZIP**. For a protected ZIP, enter the same password twice. Use at least 12 characters.
+3. Click **Prepare file**. Choose **Share** to pick an app on your device, or **Download** to attach the file yourself. Some browsers only support downloading, especially for ZIP files.
+
+The editor prepares files locally. It does not create a public link or send a file until you choose where to share it. Password-protected archives use AES-256. Send the password separately. The recipient needs an app that can open AES ZIP files, such as 7-Zip. The extracted PDF itself has no password.
+
 ## Before you share a PDF
 
 - **Add text** saves characters supported by Helvetica as selectable PDF text. Other characters, sticky notes and drawings are saved as images.
 - **Drawing over private information does not remove it.** Use a dedicated redaction tool to remove sensitive text.
 - The editor can't open password-protected PDFs.
-- Check the saved copy before sharing it. Forms and bookmarks may not carry over, and editing a digitally signed PDF can invalidate its signature.
+- Check the saved copy before sharing it. Bookmarks and advanced form behavior may not carry over. Editing a digitally signed PDF can invalidate its signature.
 
 ## Build the app
 

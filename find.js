@@ -1,3 +1,4 @@
+import { copyWithForms } from "./copy-forms.js";
 import {
   PDFArray,
   PDFDocument,
@@ -173,7 +174,7 @@ async function rewrite(page, hits, query, replacement, loadView) {
   if (/[^ -~]/.test(replacement))
     throw Error("Original PDF text supports basic Latin characters only.");
   const src = await PDFDocument.create();
-  const [dest] = await src.copyPages(page.src, [page.n]);
+  const [dest] = await copyWithForms(src, [page]);
   src.addPage(dest);
   const content = streams(dest),
     modified = new Map();

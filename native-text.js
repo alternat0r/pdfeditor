@@ -1,4 +1,5 @@
 import { init } from "@embedpdf/pdfium";
+import { copyWithForms } from "./copy-forms.js";
 import wasmBinary from "@embedpdf/pdfium/pdfium.wasm";
 import { PDFDocument } from "pdf-lib";
 
@@ -79,7 +80,7 @@ function readRuns({ m, mem, alloc, page }) {
 async function inspect(page) {
   const m = await engine(),
     single = await PDFDocument.create();
-  const [copy] = await single.copyPages(page.src, [page.n]);
+  const [copy] = await copyWithForms(single, [page]);
   single.addPage(copy);
   const bytes = await single.save();
   return { bytes, runs: withPage(m, bytes, readRuns) };
@@ -182,7 +183,9 @@ export async function mountTextEditor(paper, page, vp, loadView, commit) {
     const matrix = new DOMMatrix(vp.transform);
     for (const run of source.runs) {
       const [left, bottom, right, top] = run.rect;
-      const { x: x1, y: y1 } = matrix.transformPoint(new DOMPoint(left, bottom));
+      const { x: x1, y: y1 } = matrix.transformPoint(
+        new DOMPoint(left, bottom),
+      );
       const { x: x2, y: y2 } = matrix.transformPoint(new DOMPoint(right, top));
       const button = document.createElement("button");
       button.className = "pdf-run";

@@ -555,6 +555,258 @@ body:has(#insert.active) #editor center {
   object-fit: contain;
   box-shadow: none;
 }
+#editor:not(.formMode) #formsTools,
+#editor.formMode #editingTools,
+#editor.formMode
+  nav
+  button:not(#togglePages, #overview, #prevGroup, #nextGroup) {
+  display: none;
+}
+#editor.formMode.overview #formsTools {
+  display: none;
+}
+#editor #editingTools #forms,
+#editor #finishForms {
+  font-size: 13px;
+  gap: 4px;
+  color: var(--accent);
+}
+#editor #formsTools button:is(#tick, #cross, #dot) {
+  font-size: 0;
+  gap: 0;
+}
+#editor.formMode #formsTools button:not(#tick, #cross, #dot) {
+  font-size: 13px;
+  gap: 4px;
+}
+@media (max-width: 1140px) {
+  #editor.formMode #formsTools button:not(#tick, #cross, #dot, #finishForms) {
+    font-size: 0;
+    gap: 0;
+  }
+}
+body:has(.formMode) #msg {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px;
+}
+.paper .fieldTarget {
+  position: absolute;
+  padding: 0;
+  border: 1px solid #1970c3;
+  min-height: 0;
+  background: #479bed22;
+  border-radius: 2px;
+  z-index: 1;
+}
+.paper .fieldTarget:hover {
+  background: #479bed44;
+  outline: 2px solid #1970c3;
+}
+.fieldBox {
+  position: absolute;
+  pointer-events: none;
+  background: #479bed25;
+  outline: 2px dashed #1970c3;
+}
+#fieldDialog {
+  background: var(--paper);
+  color: var(--text);
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  padding: 20px;
+  width: min(410px, 94vw);
+  max-height: 92dvh;
+}
+#fieldDialog::backdrop {
+  background: #07181e77;
+}
+#fieldEditor {
+  display: grid;
+  gap: 10px;
+}
+#fieldEditor h2 {
+  margin: 0;
+  font-size: 20px;
+}
+#fieldEditor label,
+#fieldEditor summary {
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+#fieldEditor :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px system-ui;
+  cursor: auto;
+  margin-top: 3px;
+}
+#fieldEditor input[type="checkbox"] {
+  vertical-align: middle;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0 7px 0 0;
+  accent-color: var(--accent);
+}
+#fieldBounds div {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+#fieldEditor footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#deleteField {
+  margin-right: auto;
+  color: var(--danger);
+}
+#fieldError {
+  color: var(--danger);
+}
+#applyField {
+  background: var(--accent);
+  color: var(--on);
+}
+body:has(#link.active) #msg {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px;
+}
+#editor #link {
+  font-size: 0;
+  gap: 0;
+}
+.linkArea {
+  position: absolute;
+  z-index: 1;
+  outline: 1px dashed #1365c6;
+  background: #1365c61a;
+}
+.linkArea a.linkHotspot {
+  display: block;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.linkArea a.linkHotspot:hover {
+  background: #1365c630;
+}
+.linkArea button {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  min-height: 24px;
+  padding: 3px;
+  color: white;
+  background: #145bbd;
+  border-radius: 5px;
+}
+.linkArea button svg {
+  width: 15px;
+  height: 15px;
+}
+#linkDialog {
+  background: var(--paper);
+  color: var(--text);
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  padding: 20px;
+  width: min(410px, 94vw);
+}
+#linkDialog::backdrop {
+  background: #07181e77;
+}
+#linkForm {
+  display: grid;
+  gap: 12px;
+}
+#linkForm h2 {
+  margin: 0;
+}
+#linkForm :is(input, select) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  cursor: auto;
+  font-weight: 400;
+}
+#linkForm footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#deleteLink {
+  margin-right: auto;
+  color: var(--danger);
+}
+#linkError {
+  color: var(--danger);
+}
+#applyLink {
+  background: var(--accent);
+  color: var(--on);
+}
+#shareDialog {
+  background: var(--paper);
+  color: var(--text);
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  padding: 22px;
+  width: min(440px, 94vw);
+}
+#shareDialog::backdrop {
+  background: #07181e77;
+}
+#shareForm,
+#zipFields {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+#shareForm h2 {
+  margin: 0;
+}
+#shareForm :is(input, select) {
+  width: 100%;
+  margin-top: 4px;
+  cursor: auto;
+  font-weight: 400;
+}
+#shareForm footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#closeShare {
+  margin-right: auto;
+}
+#sendFile,
+#prepareShare {
+  background: var(--accent);
+  color: var(--on);
+}
+@media (max-width: 900px) {
+  #share span {
+    display: none;
+  }
+}
 #moveDraft {
   position: absolute;
   z-index: 1;

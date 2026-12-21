@@ -11,6 +11,8 @@
     ><a href="./index.html" download="pdfeditor.html" id="offline"
       ><span>Download offline app</span></a
     ><button id="theme"></button
+    ><button id="share" aria-label="Share document" hidden>
+      <span>Share</span></button
     ><button id="save" class="primary" hidden>Save PDF</button>
   </header>
   <input
@@ -79,7 +81,9 @@
       ><button id="remove">Delete page</button
       ><button id="split">Save this page</button>
     </nav>
-    <section>
+    <section id="editingTools">
+      <button id="forms" data-mode="FormEdit">Forms</button>
+      <button id="link" data-mode="Link">Link</button>
       <button data-mode="Move">Move text or image</button
       ><button id="shapes">Shapes</button
       ><button data-mode="Note">Annotate</button
@@ -90,8 +94,21 @@
       ><button data-mode="Highlight">Highlight</button
       ><button id="insert">Image</button
       ><button class="assetArrow" id="recentImage">Recent image</button
-      ><button id="reuse">Reuse</button
-      ><input id="color" type="color" value="#000000" aria-label="Ink" /><input
+      ><button id="reuse">Reuse</button>
+    </section>
+    <section id="formsTools" aria-label="Forms">
+      <button id="finishForms">Done</button>
+      <button id="editFields" data-mode="FormEdit">Edit fields</button>
+      <button id="formText" data-mode="FormText">Text</button>
+      <button id="tick" data-mode="FormTick">Check mark</button>
+      <button id="cross" data-mode="FormCross">Cross</button>
+      <button id="dot" data-mode="FormDot">Dot</button>
+      <button id="newText" data-mode="FormInput">Text field</button>
+      <button id="newCheck" data-mode="FormCheck">Checkbox</button>
+      <button id="newChoice" data-mode="FormChoice">Dropdown</button>
+    </section>
+    <section id="commonTools">
+      <input id="color" type="color" value="#000000" aria-label="Ink" /><input
         id="size"
         type="number"
         min="6"
@@ -112,6 +129,130 @@
   </div>
   <div role="status" id="msg"></div>
   <div id="workspace">
+    <dialog id="shareDialog" aria-labelledby="shareTitle">
+      <form id="shareForm" autocomplete="off">
+        <h2 id="shareTitle">Share document</h2>
+        <b id="shareName"></b>
+        <label
+          >File format<select id="shareFormat">
+            <option value="pdf">PDF</option>
+            <option value="zip">ZIP archive</option>
+            <option value="protected">Password-protected ZIP (AES-256)</option>
+          </select></label
+        >
+        <div id="zipFields" hidden>
+          <label
+            >Password<input
+              id="zipPassword"
+              type="password"
+              autocomplete="new-password"
+              placeholder="At least 12 characters"
+          /></label>
+          <label
+            >Confirm password<input
+              id="zipConfirm"
+              type="password"
+              autocomplete="new-password"
+          /></label>
+          <small
+            >Send the password separately. The recipient needs an AES-compatible
+            ZIP app such as 7-Zip. Only the archive is protected, not the
+            extracted PDF.</small
+          >
+        </div>
+        <small
+          >Includes all pages and current edits. The file is prepared on this
+          device.</small
+        >
+        <div id="shareStatus" role="status"></div>
+        <footer>
+          <button type="button" id="closeShare">Close</button
+          ><button id="prepareShare">Prepare file</button
+          ><button type="button" id="shareDownload" hidden>Download</button
+          ><button type="button" id="sendFile" hidden>Share</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="linkDialog" aria-labelledby="linkTitle">
+      <form id="linkForm">
+        <h2 id="linkTitle">Link</h2>
+        <label
+          >Link to<select id="linkKind">
+            <option value="web">Website</option>
+            <option value="email">Email address</option>
+            <option value="phone">Phone number</option>
+            <option value="page">Page in this PDF</option>
+          </select></label
+        >
+        <label
+          ><span id="linkPrompt">Website</span
+          ><input autocomplete="off" id="linkTarget" maxlength="2000"
+        /></label>
+        <label>Destination page<select id="linkPage"></select></label>
+        <label
+          >Link text (optional)<input id="linkLabel" maxlength="250"
+        /></label>
+        <div id="linkError" role="alert"></div>
+        <footer>
+          <button id="deleteLink" type="button">Delete</button
+          ><button id="cancelLink" type="button">Cancel</button
+          ><button id="applyLink">Apply</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="fieldDialog" aria-labelledby="fieldTitle">
+      <form id="fieldEditor">
+        <h2 id="fieldTitle">Edit field</h2>
+        <label
+          >Field name<input
+            id="fieldName"
+            required
+            maxlength="120"
+            autocomplete="off"
+        /></label>
+        <label>Value<textarea rows="2" id="fieldValue"></textarea></label>
+        <label
+          ><input id="fieldMultiline" type="checkbox" />Allow multiple
+          lines</label
+        >
+        <label><input id="fieldChecked" type="checkbox" />Checked</label>
+        <label
+          >Options (one per line)<textarea
+            rows="3"
+            id="fieldOptions"
+          ></textarea>
+        </label>
+        <label>Selected option<select id="fieldChoice"></select></label>
+        <label><input type="checkbox" id="fieldRequired" />Required</label>
+        <label
+          ><input type="checkbox" id="fieldLocked" />Read-only in PDF
+          readers</label
+        >
+        <details id="fieldBounds">
+          <summary>Position and size in PDF points</summary>
+          <div>
+            <label>Left<input type="number" step="any" id="fieldX" /></label
+            ><label>Bottom<input type="number" step="any" id="fieldY" /></label>
+            <label
+              >Width<input
+                type="number"
+                step="any"
+                min="4"
+                id="fieldW" /></label
+            ><label
+              >Height<input type="number" step="any" min="4" id="fieldH"
+            /></label>
+          </div>
+        </details>
+        <small id="fieldHelp"></small>
+        <div id="fieldError" role="alert"></div>
+        <footer>
+          <button id="deleteField" type="button">Delete</button
+          ><button type="button" id="cancelField">Cancel</button
+          ><button id="applyField" type="submit">Apply</button>
+        </footer>
+      </form>
+    </dialog>
     <div id="quickAsset" popover="auto"></div>
     <dialog id="shapeMenu" aria-label="Shapes">
       <button id="closeShapes" aria-label="Close shapes"></button>

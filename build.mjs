@@ -20,11 +20,15 @@ const html =
   "<script>" +
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") +
   "</script>" +
-  ["LICENSE", "LICENSE.pdfium"]
+  [
+    "@embedpdf/pdfium/LICENSE",
+    "@embedpdf/pdfium/LICENSE.pdfium",
+    "@zip.js/zip.js/LICENSE",
+  ]
     .map(
       (file) =>
         `<template>${fs
-          .readFileSync("node_modules/@embedpdf/pdfium/" + file, "utf8")
+          .readFileSync("node_modules/" + file, "utf8")
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")}</template>`,
     )

@@ -1,4 +1,15 @@
 import "./ui.js";
+import { setupShare, downloadFile } from "./share.js";
+import {
+  readLinks,
+  mountLinks,
+  placeLink,
+  writeLinks,
+  drawLinks,
+  syncPageLabels,
+} from "./links.js";
+import { mountFields, placeField } from "./forms.js";
+import { copyWithForms } from "./copy-forms.js";
 import { mountTextEditor } from "./native-text.js";
 import { setupFind } from "./find.js";
 import { setupLibrary } from "./library.js";
@@ -94,7 +105,7 @@ function activate(tab) {
     at = 0;
     $("stage").replaceChildren();
     clearThumbnails();
-    $("editor").hidden = $("save").hidden = true;
+    $("editor").hidden = $("save").hidden = $("share").hidden = true;
     $("welcome").hidden = false;
     $("name").textContent = $("msg").textContent = "";
     return;
@@ -122,7 +133,7 @@ window.addEventListener("beforeunload", (e) => {
 function change(next, index = at, refresh = render) {
   if (list.length) past.push(state());
   future.length = 0;
-  list = next;
+  list = syncPageLabels(next);
   active.list = list;
   markChanges(active);
   at = index;
@@ -227,6 +238,7 @@ $("blank").onclick = async () => {
       view,
       n: 0,
       angle: 0,
+      uid: Symbol(),
       name: page.name,
       marks: [],
     });
@@ -241,11 +253,30 @@ $("blank").onclick = async () => {
 $("shapes").onclick = () => $("shapeMenu").showModal();
 $("closeShapes").onclick = () => $("shapeMenu").close();
 function select(tool) {
+  if (tool !== "Link")
+    document.querySelectorAll(".linkArea").forEach((el) => el.remove());
+  if (mode === "Link" && tool !== "Link") $("msg").textContent = "";
+
+  if (mode.startsWith("Form") && !tool.startsWith("Form"))
+    $("msg").textContent = "";
+  $("editor").classList.toggle("formMode", tool.startsWith("Form"));
+  if (tool !== "FormEdit")
+    document.querySelectorAll(".fieldTarget").forEach((el) => el.remove());
+  if (tool.startsWith("Form") && tool !== "FormEdit")
+    $("msg").textContent =
+      tool === "FormText"
+        ? "Click to type on the page."
+        : ["FormInput", "FormCheck", "FormChoice"].includes(tool)
+          ? "Click or drag a box to place a fillable field."
+          : "Click the page to place the symbol.";
   if (mode === "Edit" && tool !== "Edit") {
     document.querySelector(".edit-layer")?.remove();
     $("msg").textContent = "";
   }
   mode = tool;
+  if (tool === "Link")
+    $("msg").textContent =
+      "Click to add a link, or drag over existing text. Click a blue area to follow the link.";
   $("shapes").classList.toggle(
     "active",
     !!document.querySelector(`#shapeMenu [data-mode="${tool}"]`),
@@ -270,9 +301,10 @@ document.querySelectorAll("[data-mode]").forEach(
     (b.onclick = () => {
       $("shapeMenu").close();
       select(b.dataset.mode);
-      if (mode === "Edit") render();
+      if (mode === "Edit" || mode === "FormEdit" || mode === "Link") render();
     }),
 );
+$("finishForms").onclick = () => select("Text");
 $("image").onchange = async (e) => {
   const target = active;
   try {
@@ -305,11 +337,13 @@ async function open(files, target) {
           view,
           n,
           angle: page.getRotation().angle,
+          uid: Symbol(),
           marks: [],
           name: f.name,
         }),
       );
       if (!added.length) throw Error();
+      readLinks(added);
       groups.push(added);
     }
     if (!target) {
@@ -450,6 +484,7 @@ async function previewCanvas(page, maxWidth, maxHeight, valid) {
   }).promise;
   if (!valid()) return;
   overlay(c, page, vp);
+  drawLinks(c.getContext("2d"), page, vp);
   return c;
 }
 const sidebar = $("sidebar"),
@@ -571,7 +606,7 @@ async function render() {
   let page = list[at];
   $("msg").textContent = "";
   $("welcome").hidden = true;
-  $("editor").hidden = $("save").hidden = false;
+  $("editor").hidden = $("save").hidden = $("share").hidden = false;
   $("name").textContent = page.name;
   $("pages").replaceChildren(
     ...list.map((_, i) => new Option(`Page ${i + 1} of ${list.length}`, i)),
@@ -624,6 +659,15 @@ async function render() {
       active.zoom === "Fit" ? "calc(100% - 32px)" : width + "px";
     paper.style.containerType = "inline-size";
     paper.append(c);
+    async function submitField(src) {
+      const snapshot = list;
+      const bytes = await src.save({ updateFieldAppearances: false });
+      const view = await loadView(bytes.slice());
+      if (id !== version || snapshot !== list || page !== list[at])
+        throw Error("The document changed. Cancel and try again.");
+      select("FormEdit");
+      change(list.map((p) => (p.src === page.src ? { ...p, src, view } : p)));
+    }
     function typeHere(note, index = -1) {
       $("inlineText")?.blur();
       const original = page.marks[index];
@@ -836,6 +880,7 @@ async function render() {
     function redraw() {
       c.getContext("2d").drawImage(base, 0, 0);
       overlay(c, drag ? { marks: drag.marks } : page, vp, mark);
+      drawLinks(c.getContext("2d"), page, vp);
     }
     function commit() {
       rememberMark(mark, page.marks);
@@ -848,7 +893,12 @@ async function render() {
       }
       if (!e.isPrimary || e.button) return;
       if (mode === "Move") return startDrag(e);
-      if (mode === "Text") {
+      if (mode === "FormEdit") return;
+      if (mode === "Link")
+        return placeLink(e, paper, page, vp, point, list, update);
+      if (["FormInput", "FormCheck", "FormChoice"].includes(mode))
+        return placeField(e, mode, paper, page, vp, point, submitField);
+      if (mode === "Text" || mode === "FormText") {
         $("inlineText")?.blur();
         if (startDrag(e, true)) return;
       }
@@ -870,7 +920,16 @@ async function render() {
         size: Math.min(100, Math.max(6, +$("size").value)),
         picture: mode === "Image" ? picture : null,
       };
-      if (mode === "Text" || mode === "Note") {
+      const symbol = { FormTick: "✓", FormCross: "×", FormDot: "●" }[mode];
+      if (symbol) {
+        mark.mode = "Text";
+        mark.text = symbol;
+        commit();
+        mark = null;
+        return;
+      }
+      if (mode === "Text" || mode === "Note" || mode === "FormText") {
+        if (mode === "FormText") mark.mode = "Text";
         e.preventDefault();
         const note = mark;
         mark = null;
@@ -933,6 +992,20 @@ async function render() {
     };
     redraw();
     $("stage").append(paper);
+    if (mode === "Link")
+      mountLinks(paper, page, vp, list, update, (index) => {
+        at = index;
+        render();
+        $("stage").scrollTo(0, 0);
+      });
+    if (mode === "FormEdit") {
+      try {
+        mountFields(paper, page, vp, submitField);
+      } catch (error) {
+        console.error(error);
+        $("msg").textContent = "Could not read fields on this page.";
+      }
+    }
     if (mode === "Edit")
       mountTextEditor(paper, page, vp, loadView, (next) => {
         if (id === version && list[at] === page) update(next);
@@ -944,86 +1017,88 @@ async function render() {
     }
   }
 }
+async function exportPdf(pages) {
+  const out = await PDFDocument.create();
+  let font;
+  const copied = await copyWithForms(out, pages);
+  for (const [i, p] of pages.entries()) {
+    const dest = copied[i];
+    out.addPage(dest);
+    dest.setRotation(degrees(p.angle));
+    writeLinks(out, dest, p, pages, copied);
+    if (!p.marks.length && !p.links?.length) continue;
+    const vp = (await p.view.getPage(p.n + 1)).getViewport({
+        scale: 1,
+        rotation: 0,
+      }),
+      c = canvas(),
+      s = Math.min(2, 4096 / Math.max(vp.width, vp.height));
+    c.width = Math.ceil(vp.width * s);
+    c.height = Math.ceil(vp.height * s);
+    const [x, y, r, t] = vp.viewBox;
+    // Flush each run of raster annotations before the next text object to preserve stacking order.
+    let batch = [];
+    async function flush(withLinks = false) {
+      if (!batch.length && !withLinks) return;
+      c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      overlay(c, { marks: batch }, vp);
+      if (withLinks) drawLinks(c.getContext("2d"), p, vp);
+      batch = [];
+      dest.drawImage(await out.embedPng(c.toDataURL()), {
+        x,
+        y,
+        width: r - x,
+        height: t - y,
+      });
+    }
+    for (const m of p.marks) {
+      if (m.mode !== "Text") {
+        batch.push(m);
+        continue;
+      }
+      font ??= await out.embedFont(StandardFonts.Helvetica);
+      try {
+        font.encodeText(m.text);
+      } catch {
+        batch.push(m);
+        continue;
+      }
+      await flush();
+      const transform = new DOMMatrix(m.inverse),
+        point = transform.transformPoint(new DOMPoint(...m.points[0]));
+      const color = rgb(
+        ...m.color
+          .slice(1)
+          .match(/../g)
+          .map((v) => parseInt(v, 16) / 255),
+      );
+      dest.drawText(m.text, {
+        font,
+        color,
+        x: point.x,
+        y: point.y,
+        size: m.size * Math.hypot(transform.a, transform.b),
+        rotate: degrees((Math.atan2(transform.b, transform.a) * 180) / Math.PI),
+      });
+    }
+    await flush(p.links?.some((l) => l.label));
+  }
+  return out.save();
+}
+setupShare(() => ({ pages: list, name: active.name }), exportPdf);
 async function save(pages) {
   const tab = active,
     full = pages === list;
   try {
-    const out = await PDFDocument.create();
-    let font;
-    for (const p of pages) {
-      const [dest] = await out.copyPages(p.src, [p.n]);
-      out.addPage(dest);
-      dest.setRotation(degrees(p.angle));
-      if (!p.marks.length) continue;
-      const vp = (await p.view.getPage(p.n + 1)).getViewport({
-          scale: 1,
-          rotation: 0,
-        }),
-        c = canvas(),
-        s = Math.min(2, 4096 / Math.max(vp.width, vp.height));
-      c.width = Math.ceil(vp.width * s);
-      c.height = Math.ceil(vp.height * s);
-      const [x, y, r, t] = vp.viewBox;
-      // Flush each run of raster annotations before the next text object to preserve stacking order.
-      let batch = [];
-      async function flush() {
-        if (!batch.length) return;
-        c.getContext("2d").clearRect(0, 0, c.width, c.height);
-        overlay(c, { marks: batch }, vp);
-        batch = [];
-        dest.drawImage(await out.embedPng(c.toDataURL()), {
-          x,
-          y,
-          width: r - x,
-          height: t - y,
-        });
-      }
-      for (const m of p.marks) {
-        if (m.mode !== "Text") {
-          batch.push(m);
-          continue;
-        }
-        font ??= await out.embedFont(StandardFonts.Helvetica);
-        try {
-          font.encodeText(m.text);
-        } catch {
-          batch.push(m);
-          continue;
-        }
-        await flush();
-        const transform = new DOMMatrix(m.inverse),
-          point = transform.transformPoint(new DOMPoint(...m.points[0]));
-        const color = rgb(
-          ...m.color
-            .slice(1)
-            .match(/../g)
-            .map((v) => parseInt(v, 16) / 255),
-        );
-        dest.drawText(m.text, {
-          font,
-          color,
-          x: point.x,
-          y: point.y,
-          size: m.size * Math.hypot(transform.a, transform.b),
-          rotate: degrees(
-            (Math.atan2(transform.b, transform.a) * 180) / Math.PI,
-          ),
-        });
-      }
-      await flush();
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([await out.save()], { type: "application/pdf" }),
-    );
-    a.download =
+    const name =
       (full ? tab.name : pages[0].name).replace(/\.pdf$/i, "") + "-edited.pdf";
-    a.click();
+    downloadFile(
+      new File([await exportPdf(pages)], name, { type: "application/pdf" }),
+    );
     if (full) {
       tab.saved = pages;
       markChanges(tab);
     }
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   } catch (e) {
     console.error(e);
     $("msg").textContent = "Export failed. Try saving a single page.";

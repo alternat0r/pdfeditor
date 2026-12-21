@@ -25,7 +25,9 @@ try {
   await p.reload();
   assert.equal(
     await p
-      .locator("button:not(:has(svg)), label:not(:has(svg)), a:not(:has(svg))")
+      .locator(
+        "button:not(:has(svg)), label[for]:not(:has(svg)), a:not(:has(svg))",
+      )
       .count(),
     0,
   );

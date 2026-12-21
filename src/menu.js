@@ -41,6 +41,12 @@ import {
   Trash2,
   Info,
   BookOpen,
+  Wrench,
+  FileText,
+  Sheet,
+  FileImage,
+  FileType,
+  LockKeyhole,
 } from "lucide";
 const docs = "https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md";
 const $ = (id) => document.getElementById(id);
@@ -116,6 +122,18 @@ const menus = [
       ["Rotate", RotateCw, "#rotate", "edit"],
       null,
       ["Delete page", Trash2, "#remove", "edit"],
+    ],
+  ],
+  [
+    "Tools",
+    Wrench,
+    [
+      ["Convert to Word", FileText, "#toWord", "edit"],
+      ["Convert to Excel", Sheet, "#toExcel", "edit"],
+      ["Convert to JPG", FileImage, "#toJpg", "edit"],
+      ["Convert to Text", FileType, "#toText", "edit"],
+      null,
+      ["Password protect…", LockKeyhole, "#protect", "edit"],
     ],
   ],
   [

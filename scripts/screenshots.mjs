@@ -105,6 +105,10 @@ try {
   await shot(p, "file-menu");
   await p.keyboard.press("Escape");
 
+  await p.click('#menubar > button:has-text("Tools")');
+  await shot(p, "tools-menu");
+  await p.keyboard.press("Escape");
+
   await p.click('#editingTools [data-mode="Edit"]');
   await p.locator(".pdf-run", { hasText: "Project proposal" }).click();
   await shot(p, "edit-text");

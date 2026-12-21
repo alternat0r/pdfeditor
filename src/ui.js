@@ -62,6 +62,10 @@ import {
   Image,
   Undo2,
   Redo2,
+  Sheet,
+  FileText,
+  FileImage,
+  FileType,
 } from "lucide";
 const el = (s) => document.querySelector(s);
 const svg = (icon) => createElement(icon, { "aria-hidden": "true" });
@@ -145,6 +149,14 @@ for (const [selector, icon] of Object.entries({
   "#closeLibrary": X,
   "#undo": Undo2,
   "#redo": Redo2,
+  "#toWord": FileText,
+  "#toExcel": Sheet,
+  "#toJpg": FileImage,
+  "#toText": FileType,
+  "#protect": LockKeyhole,
+  "#removePassword": Trash2,
+  "#cancelProtect": X,
+  "#applyProtect": Check,
 }))
   el(selector).prepend(svg(icon));
 el("#aboutDialog a").prepend(svg(CornerDownRight));

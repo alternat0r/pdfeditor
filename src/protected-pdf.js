@@ -89,6 +89,9 @@ function protector(m, password) {
       return output;
     });
 }
+export async function passwordProtector(password) {
+  return protector(await engine(), password);
+}
 function importAuthorized(m, bytes, password) {
   return withDocument(m, bytes, password, (doc) => {
     // PDF permission bits 3–6 and 9–12. Restricted documents stay in the viewer.

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
+import { execSync } from "node:child_process";
 const result = await build({
   entryPoints: ["src/app.js"],
   bundle: true,
@@ -10,9 +11,19 @@ const result = await build({
   format: "iife",
   define: { "import.meta.url": "location.href" },
 });
+// The last number is the count of commits, so every update gets a new version.
+const { version } = JSON.parse(fs.readFileSync("package.json", "utf8"));
+let commits = 0;
+try {
+  commits = +execSync("git rev-list --count HEAD", { encoding: "utf8" });
+} catch {
+  console.warn("Git history unavailable. Using the version in package.json.");
+}
+const release = commits ? version.replace(/\d+$/, String(commits)) : version;
 const html =
   fs
     .readFileSync("src/shell.html", "utf8")
+    .replace("__VERSION__", release)
     .replace(
       "<!--theme-->",
       () => `<style>${fs.readFileSync("src/style.css", "utf8")}</style>`,

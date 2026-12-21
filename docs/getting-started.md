@@ -29,6 +29,7 @@ The menu bar lists the available actions. Items that don't apply right now are g
 | **View**   | Zoom, fit width, page thumbnails, 5-page view, light or dark mode                  |
 | **Insert** | Text, image, shapes, annotation, highlight, pen or signature, link, form fields    |
 | **Page**   | Blank page, move earlier or later, rotate, delete                                  |
+| **Tools**  | [Convert and password protect](convert-and-protect.md)                             |
 | **Help**   | This documentation and About                                                       |
 
 The most used actions also have buttons in the toolbar below the menu bar.

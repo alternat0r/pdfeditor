@@ -33,6 +33,10 @@ Other commands:
 | `docs/`    | This documentation                                                                     |
 | `dist/`    | Build output (not committed)                                                           |
 
+## Version numbers
+
+The About window shows a version such as `1.0.42`. The first two numbers come from `version` in `package.json`. The last is the number of commits, so it goes up with every update. Change `package.json` for a major or minor release. A build without Git history shows the version in `package.json`.
+
 ## Host on GitHub Pages
 
 If your repository supports GitHub Pages, go to **Settings → Pages** and choose **GitHub Actions** as the source. Push to `main` or run **Publish pdfeditor** from the **Actions** tab. The workflow builds and tests the app, then publishes the `dist` folder.

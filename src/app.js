@@ -1,5 +1,6 @@
 import "./ui.js";
 import "./menu.js";
+import { setupTools } from "./tools.js";
 import { isImage, imageToPdf } from "./image-page.js";
 import { openDocument } from "./protected-pdf.js";
 import { setupShare, downloadFile } from "./share.js";
@@ -694,7 +695,7 @@ async function render() {
   if (active.readOnly) $("msg").textContent = "Protected PDF · View only";
   else if (active.protect)
     $("msg").textContent =
-      "Protected PDF · Saved and shared copies require the same password.";
+      "Password protected · Saved and shared copies need the password.";
   $("name").textContent = page.name;
   $("pages").replaceChildren(
     ...list.map((_, i) => new Option(`Page ${i + 1} of ${list.length}`, i)),
@@ -1179,6 +1180,17 @@ async function exportPdf(pages, tab = active) {
   return protect ? protect(result) : result;
 }
 setupShare(() => ({ pages: list, name: active.name, tab: active }), exportPdf);
+setupTools({
+  current: () => active,
+  exportPdf,
+  loadView,
+  protect(tab, protector) {
+    tab.protect = protector;
+    tab.saved = null; // The saved copy no longer matches.
+    markChanges(tab);
+    if (tab === active) render();
+  },
+});
 async function save(pages) {
   const tab = active,
     full = pages === list;

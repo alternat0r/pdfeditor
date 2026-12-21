@@ -3,6 +3,7 @@ import { PDFDocument } from "pdf-lib";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { ZipReader, Uint8ArrayReader, TextWriter } from "@zip.js/zip.js";
 const b = await chromium.launch({ channel: "chrome" });
 try {
   const p = await b.newPage({ offline: true });
@@ -71,6 +72,102 @@ try {
     out.getPages().map((page) => Math.round(page.getWidth())),
     [400, 842, 842, 400],
   );
+  await open("Help");
+  await item("Help", "About").click();
+  assert.match(await p.innerText("#version"), /^Version \d+\.\d+\.\d+$/);
+  await p.click("#closeAbout");
+
+  const text = await PDFDocument.create();
+  for (const label of ["Widget", "Gadget"]) {
+    const page = text.addPage([500, 500]);
+    page.drawText("Item <&>", { x: 40, y: 440, size: 18 });
+    page.drawText("Price", { x: 300, y: 440, size: 18 });
+    page.drawText(label, { x: 40, y: 400 });
+    page.drawText("1,250", { x: 300, y: 400 });
+  }
+  await p.setInputFiles("#files", {
+    ...file,
+    name: "table.pdf",
+    buffer: Buffer.from(await text.save()),
+  });
+  await p.waitForSelector('.doc-tab:has-text("table.pdf")');
+  await p.waitForSelector("#sheet");
+  const output = async (name) => {
+    await open("Tools");
+    const [saved] = await Promise.all([
+      p.waitForEvent("download"),
+      item("Tools", name).click(),
+    ]);
+    return {
+      name: saved.suggestedFilename(),
+      data: fs.readFileSync(await saved.path()),
+    };
+  };
+  const unzip = async (data) => {
+    const reader = new ZipReader(new Uint8ArrayReader(data), {
+        useWebWorkers: false,
+      }),
+      files = {};
+    for (const entry of await reader.getEntries())
+      files[entry.filename] = await entry.getData(new TextWriter());
+    return files;
+  };
+  const txt = await output("Convert to Text");
+  assert.equal(txt.name, "table.txt");
+  assert.match(txt.data.toString(), /Item <&>\tPrice\r\nWidget\t1,250/);
+  const docx = await unzip((await output("Convert to Word")).data);
+  assert.match(docx["word/document.xml"], /Item &lt;&amp;&gt;/);
+  assert.match(docx["word/document.xml"], /w:type="page"/);
+  const xlsx = await unzip((await output("Convert to Excel")).data);
+  assert.match(xlsx["xl/worksheets/sheet2.xml"], /Gadget/);
+  assert.match(xlsx["xl/worksheets/sheet1.xml"], /<c r="B2"><v>1250<\/v>/);
+  const images = await output("Convert to JPG");
+  assert.equal(images.name, "table-jpg.zip");
+  assert.deepEqual(Object.keys(await unzip(images.data)), [
+    "table-page-1.jpg",
+    "table-page-2.jpg",
+  ]);
+
+  const protect = async (a, b) => {
+    await open("Tools");
+    await item("Tools", "Password protect").click();
+    await p.fill("#newPassword", a);
+    await p.fill("#confirmPassword", b);
+    await p.click("#applyProtect");
+  };
+  await protect("secret 123", "different");
+  assert.match(await p.innerText("#protectError"), /match/);
+  await p.click("#cancelProtect");
+  await protect("secret 123", "secret 123");
+  await p.waitForSelector("#protectDialog", { state: "hidden" });
+  const save = async () => {
+    const [saved] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#save"),
+    ]);
+    return fs.readFileSync(await saved.path());
+  };
+  const locked = await save();
+  await assert.rejects(PDFDocument.load(locked), /encrypted/);
+  assert.match(locked.toString("latin1"), /\/AESV3/);
+  // Conversion still works while a password is set.
+  assert.equal((await output("Convert to Text")).name, "table.txt");
+  await p.setInputFiles("#files", {
+    ...file,
+    name: "locked.pdf",
+    buffer: locked,
+  });
+  await p.fill("#pdfPassword", "secret 123");
+  await p.press("#pdfPassword", "Enter");
+  await p.waitForSelector('.doc-tab:has-text("locked.pdf")');
+  await p.waitForSelector("#sheet");
+  await open("Tools");
+  await item("Tools", "Password protect").click();
+  await p.click("#removePassword");
+  await PDFDocument.load(await save());
+  await p.locator(".doc-tab").first().click();
+  await p.waitForSelector("#sheet");
+
   await p.click("#overview");
   await open("Insert");
   await item("Insert", "Highlight").click();

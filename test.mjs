@@ -109,7 +109,43 @@ try {
   assert.equal(await p.locator("#inlineText").count(), 0);
   await p.click("#sheet", { position: { x: 90, y: 280 } });
   await p.keyboard.type("Reviewed");
+  assert.equal(await p.inputValue("#color"), "#000000");
+  assert.equal(
+    await p.locator("#inlineText").evaluate((el) => getComputedStyle(el).color),
+    "rgb(0, 0, 0)",
+  );
+  const grip = await p.locator("#moveDraft").boundingBox();
+  await p.mouse.move(grip.x + 10, grip.y + 10);
+  await p.mouse.down();
+  await p.mouse.move(grip.x + 110, grip.y + 10);
+  await p.mouse.up();
+  assert.equal(await p.evaluate(() => document.activeElement.id), "inlineText");
   await p.keyboard.press("Enter");
+  const ink = () =>
+    p.evaluate(() => {
+      const c = document.querySelector("#sheet"),
+        s = c.width / c.offsetWidth;
+      return [190, 490].map((x) =>
+        c
+          .getContext("2d")
+          .getImageData(x * s, 240 * s, 90 * s, 44 * s)
+          .data.some((v, i) => i % 4 === 0 && v < 30),
+      );
+    });
+  assert.deepEqual(await ink(), [true, false]);
+  const bounds = await p.locator("#sheet").boundingBox();
+  await p.mouse.move(bounds.x + 210, bounds.y + 260);
+  await p.mouse.down();
+  await p.mouse.move(bounds.x + 510, bounds.y + 260, { steps: 4 });
+  await p.mouse.up();
+  await p.waitForSelector("#sheet");
+  assert.deepEqual(await ink(), [false, true]);
+  await p.click("#undo");
+  await p.waitForSelector("#sheet");
+  assert.deepEqual(await ink(), [true, false]);
+  await p.click("#redo");
+  await p.waitForSelector("#sheet");
+  assert.deepEqual(await ink(), [false, true]);
   assert(await p.isEnabled("#undo"));
   await p.click("#sheet", { position: { x: 90, y: 360 } });
   await p.keyboard.type("Approved");

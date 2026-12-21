@@ -509,6 +509,22 @@ body:has(#insert.active) #editor center {
 .paper canvas {
   display: block;
 }
+#moveDraft {
+  position: absolute;
+  z-index: 1;
+  min-height: 29px;
+  width: 29px;
+  height: 29px;
+  padding: 4px;
+  touch-action: none;
+  cursor: grab;
+  background: var(--accent);
+  color: var(--on);
+  border-radius: 7px;
+}
+#moveDraft:active {
+  cursor: grabbing;
+}
 #inlineText {
   position: absolute;
   min-height: 0;

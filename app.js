@@ -2,7 +2,7 @@ import "./ui.js";
 import { mountTextEditor } from "./native-text.js";
 import { setupFind } from "./find.js";
 import { setupLibrary } from "./library.js";
-import { createElement, FileText, X } from "lucide";
+import { createElement, FileText, Move, X } from "lucide";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
@@ -37,7 +37,7 @@ function newTab(pages) {
     future: [],
     zoom: "Fit",
     mode: "Text",
-    color: "#1457ae",
+    color: "#000000",
     size: "18",
   };
   const row = document.createElement("div"),
@@ -260,7 +260,7 @@ function select(tool) {
       Pen: "Draw or sign on the page",
       Highlight: "Drag across the area to highlight",
       Note: "Click to add a note",
-      Move: "Drag an added image to move it",
+      Move: "Drag added text, notes or images to move them",
     }[mode] || `Drag to draw: ${mode}`;
 }
 document.querySelectorAll("[data-mode]").forEach(
@@ -627,16 +627,50 @@ async function render() {
       field.id = "inlineText";
       field.autocomplete = "off";
       field.setAttribute("aria-label", "Add text to PDF");
-      const [x, y] = note.points[0],
-        ratio = 100 / vp.width;
+      const ratio = 100 / vp.width;
+      const grip = document.createElement("button");
+      grip.id = "moveDraft";
+      grip.tabIndex = -1;
+      grip.setAttribute("aria-label", "Drag to position text");
+      grip.append(createElement(Move));
       const fontWidth = note.size * ratio;
-      Object.assign(field.style, {
-        left: x * ratio + "cqw",
-        top: y * ratio - fontWidth * 0.95 + "cqw",
-        fontSize: fontWidth + "cqw",
-        color: note.color,
-        maxWidth: `max(12px, ${100 - x * ratio}cqw)`,
-      });
+      function position(x, y) {
+        note.points[0] = [x, y];
+        Object.assign(field.style, {
+          left: x * ratio + "cqw",
+          top: y * ratio - fontWidth * 0.95 + "cqw",
+          fontSize: fontWidth + "cqw",
+          color: note.color,
+          maxWidth: `max(12px, ${100 - x * ratio}cqw)`,
+        });
+        grip.style.left = `clamp(0px, calc(${x * ratio}cqw - 34px), 100% - 30px)`;
+        grip.style.top = `clamp(0px, ${y * ratio - fontWidth * 0.95}cqw, 100% - 30px)`;
+        if ((x * ratio * c.offsetWidth) / 100 < 34)
+          grip.style.top = `clamp(0px, ${y * ratio + fontWidth * 0.3}cqw, 100% - 30px)`;
+      }
+      position(...note.points[0]);
+      grip.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button) return;
+        e.preventDefault();
+        grip.setPointerCapture(e.pointerId);
+        const [sx, sy] = point(e),
+          [x, y] = note.points[0];
+        grip.onpointermove = (event) => {
+          if (!grip.hasPointerCapture(event.pointerId)) return;
+          const [px, py] = point(event);
+          const w = (field.scrollWidth * vp.width) / c.offsetWidth;
+          position(
+            Math.max(0, Math.min(vp.width - w, x + px - sx)),
+            Math.max(
+              note.size * 0.95,
+              Math.min(vp.height - note.size * 0.25, y + py - sy),
+            ),
+          );
+        };
+      };
+      grip.onlostpointercapture = () => {
+        grip.onpointermove = null;
+      };
       field.onkeydown = (e) => {
         if (e.isComposing) return;
         if (e.key === "Escape") field.value = "";
@@ -646,6 +680,7 @@ async function render() {
         }
       };
       field.onblur = () => {
+        grip.remove();
         field.remove();
         select(note.mode);
         if (!field.value.trim() || page !== list[at]) return;
@@ -661,34 +696,49 @@ async function render() {
           redraw();
         });
       };
-      paper.append(field);
+      paper.append(field, grip);
       field.focus({ preventScroll: true });
       $("hint").textContent = "Enter or click away to add text · Esc to cancel";
     }
     let mark, drag;
-    function startDrag(e) {
+    function startDrag(e, textOnly = false) {
       const pos = new DOMPoint(...point(e));
       for (let i = page.marks.length - 1; i >= 0; i--) {
-        const image = page.marks[i];
-        if (image.mode !== "Image") continue;
+        const item = page.marks[i];
+        if (
+          textOnly
+            ? item.mode !== "Text"
+            : !["Image", "Text", "Note"].includes(item.mode)
+        )
+          continue;
         const matrix = new DOMMatrix(vp.transform).multiply(
-          new DOMMatrix(image.inverse),
+          new DOMMatrix(item.inverse),
         );
-        const [x, y] = image.points[0],
-          [u, v] = image.points.at(-1);
-        const scale = Math.min(
-          Math.abs(x - u) / image.picture.width,
-          Math.abs(y - v) / image.picture.height,
-        );
-        const a = matrix.transformPoint(
-            new DOMPoint(Math.min(x, u), Math.min(y, v)),
-          ),
-          b = matrix.transformPoint(
-            new DOMPoint(
-              Math.min(x, u) + scale * image.picture.width,
-              Math.min(y, v) + scale * image.picture.height,
-            ),
+        const [x, y] = item.points[0];
+        let start, end;
+        if (item.mode === "Image") {
+          const [u, v] = item.points.at(-1),
+            scale = Math.min(
+              Math.abs(x - u) / item.picture.width,
+              Math.abs(y - v) / item.picture.height,
+            );
+          start = new DOMPoint(Math.min(x, u), Math.min(y, v));
+          end = new DOMPoint(
+            start.x + scale * item.picture.width,
+            start.y + scale * item.picture.height,
           );
+        } else {
+          const ctx = c.getContext("2d");
+          ctx.font = item.size + "px Arial";
+          const padding = item.mode === "Note" ? 6 : 0;
+          start = new DOMPoint(x - padding, y - item.size);
+          end = new DOMPoint(
+            x + ctx.measureText(item.text).width + padding,
+            y + item.size * (padding ? 0.45 : 0.25),
+          );
+        }
+        const a = matrix.transformPoint(start),
+          b = matrix.transformPoint(end);
         const left = Math.min(a.x, b.x),
           right = Math.max(a.x, b.x),
           top = Math.min(a.y, b.y),
@@ -705,15 +755,15 @@ async function render() {
             const delta = new DOMMatrix(vp.transform)
               .inverse()
               .transformPoint(new DOMPoint(dx, dy, 0, 0));
-            const inverse = image.inverse.slice();
+            const inverse = item.inverse.slice();
             inverse[4] += delta.x;
             inverse[5] += delta.y;
-            this.marks[i] = { ...image, inverse };
+            this.marks[i] = { ...item, inverse };
             this.moved = Math.hypot(dx, dy) > 0.1;
           },
         };
         c.setPointerCapture(e.pointerId);
-        return;
+        return true;
       }
     }
     const point = (e) => {
@@ -734,6 +784,10 @@ async function render() {
       if (mode === "Edit") return;
       if (!e.isPrimary || e.button) return;
       if (mode === "Move") return startDrag(e);
+      if (mode === "Text") {
+        $("inlineText")?.blur();
+        if (startDrag(e, true)) return;
+      }
       const inverse = Array.from(
         new DOMMatrix(vp.transform).inverse().toFloat64Array(),
       );

@@ -55,7 +55,8 @@ Hover over a toolbar icon to see its name. On a small screen, swipe the toolbar 
 | Draw a shape | Choose an ink color, click **Shapes**, then pick a rectangle, ellipse, line or arrow. Drag on the page to draw it. |
 | Add a note | Click **Annotate**, click the page and type a note. Press Enter to add it on a yellow background. |
 | Add a picture | Click **Image**, choose a PNG or JPEG, then click the page or drag a box to set its size. |
-| Move a picture | Drag the picture after placing it. To move it later, select **Move image** first. This also works for reused signatures. |
+| Position new text | Text starts in black. Drag the handle beside the text while typing, or press Enter and drag the text itself with **Add text** selected. |
+| Move text or a picture | Select **Move text or image** and drag the item. This works for added text, notes, pictures and reused signatures. |
 | Insert a blank page | Click **Insert blank page** to add a page after the current one. It matches the current page's size and orientation. |
 | Combine PDFs | Click **Append PDF** to add one or more files to the end of the current document. |
 | Change the page order | Choose a page, then click **Move earlier** or **Move later**. |

@@ -1,0 +1,70 @@
+import {
+  createElement,
+  FilePenLine,
+  Download,
+  Moon,
+  Sun,
+  Save,
+  FolderOpen,
+  FilePlus2,
+  ArrowLeft,
+  ArrowRight,
+  RotateCw,
+  Trash2,
+  FileDown,
+  Type,
+  PenLine,
+  Highlighter,
+  Image,
+  Undo2,
+  Redo2,
+} from "lucide";
+const el = (s) => document.querySelector(s);
+const svg = (icon) => createElement(icon, { "aria-hidden": "true" });
+for (const [selector, icon] of Object.entries({
+  strong: FilePenLine,
+  "#offline": Download,
+  "#save": Save,
+  "#start": FolderOpen,
+  "#append": FilePlus2,
+  "#left": ArrowLeft,
+  "#right": ArrowRight,
+  "#rotate": RotateCw,
+  "#remove": Trash2,
+  "#split": FileDown,
+  "[data-mode=Text]": Type,
+  "[data-mode=Pen]": PenLine,
+  "[data-mode=Highlight]": Highlighter,
+  "#insert": Image,
+  "#undo": Undo2,
+  "#redo": Redo2,
+}))
+  el(selector).prepend(svg(icon));
+el("#start").onclick = el("#append").onclick = () => el("#files").click();
+el("#insert").onclick = () => el("#image").click();
+el("#offline").setAttribute("aria-label", "Download offline app");
+el("#offline").title = "Download offline app";
+const toggle = el("#theme"),
+  system = matchMedia("(prefers-color-scheme: dark)");
+let choice;
+try {
+  choice = localStorage.getItem("pdfeditor.theme");
+} catch {}
+function apply() {
+  const dark = choice ? choice === "dark" : system.matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const text = document.createElement("span");
+  text.textContent = dark ? "Light mode" : "Dark mode";
+  toggle.title = text.textContent;
+  toggle.setAttribute("aria-label", text.textContent);
+  toggle.replaceChildren(svg(dark ? Sun : Moon), text);
+}
+toggle.onclick = () => {
+  choice = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  apply();
+  try {
+    localStorage.setItem("pdfeditor.theme", choice);
+  } catch {}
+};
+system.addEventListener("change", apply);
+apply();

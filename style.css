@@ -1,0 +1,271 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light;
+  --bg: #f0f5f5;
+  --paper: #fff;
+  --text: #173439;
+  --muted: #536970;
+  --edge: #dce6e7;
+  --soft: #def4eb;
+  --accent: #096855;
+  --on: #fff;
+  --danger: #b63447;
+  --shadow: #17383110;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111a20;
+  --paper: #1b282f;
+  --text: #eff7f6;
+  --muted: #b0c3c9;
+  --edge: #35464f;
+  --soft: #23433f;
+  --accent: #89e3c4;
+  --on: #0c332b;
+  --danger: #ffa1ae;
+  --shadow: #0003;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--bg);
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+body:has(article:not([hidden])) {
+  background:
+    radial-gradient(ellipse at 50% 32%, var(--soft), transparent 64%), var(--bg);
+}
+header,
+nav,
+section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 2%;
+  background: var(--paper);
+  border-bottom: 1px solid var(--edge);
+}
+header {
+  padding: 15px 4%;
+  gap: 12px;
+}
+strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 22px;
+  letter-spacing: -1px;
+  margin-right: auto;
+}
+strong svg {
+  background: var(--accent);
+  color: var(--on);
+  border-radius: 11px;
+  padding: 7px;
+  width: 36px;
+  height: 36px;
+}
+button,
+select,
+a,
+input {
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: 38px;
+  padding: 7px 11px;
+  text-decoration: none;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.16s;
+}
+button,
+a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+svg {
+  height: 18px;
+  width: 18px;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+header button,
+a,
+select,
+input {
+  background: var(--paper);
+  border-color: var(--edge);
+}
+button:enabled:hover,
+a:hover,
+.active {
+  background: var(--soft);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#remove:enabled:hover,
+#msg {
+  color: var(--danger);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#save,
+#start {
+  background: var(--accent);
+  color: var(--on);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+#save:hover,
+#start:hover {
+  filter: brightness(1.09);
+}
+article {
+  width: min(590px, 92%);
+  margin: clamp(36px, 11vh, 140px) auto 20px;
+  padding: clamp(32px, 6vw, 60px) 18px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  box-shadow: 0 18px 65px var(--shadow);
+}
+article > svg {
+  width: 92px;
+  height: 92px;
+  stroke-width: 3;
+}
+h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  margin: 22px 0 12px;
+}
+p,
+small,
+center {
+  color: var(--muted);
+}
+p {
+  font-size: 16px;
+  margin: 0;
+}
+small {
+  font-size: 13px;
+}
+#start {
+  margin: 28px 0 12px;
+  padding: 14px 26px;
+  font-size: 16px;
+  border-radius: 13px;
+}
+nav,
+section {
+  justify-content: center;
+}
+nav {
+  font-size: 13px;
+  color: var(--muted);
+}
+section {
+  box-shadow: 0 3px 14px var(--shadow);
+}
+input {
+  width: 70px;
+  padding: 5px;
+}
+#color {
+  width: 44px;
+}
+center {
+  padding: 14px 0 0;
+}
+main {
+  text-align: center;
+  overflow: auto;
+  padding: 18px 0;
+}
+canvas {
+  box-shadow: 0 6px 28px #0002;
+  touch-action: none;
+  cursor: crosshair;
+}
+#msg {
+  text-align: center;
+}
+#name {
+  max-width: 28vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  body {
+    font-size: 13px;
+  }
+  header,
+  nav,
+  section {
+    gap: 4px;
+    padding: 8px;
+  }
+  button,
+  a,
+  select {
+    padding: 6px;
+    gap: 4px;
+  }
+  #name {
+    display: none;
+  }
+  strong {
+    font-size: 19px;
+  }
+  #offline span,
+  #theme span {
+    display: none;
+  }
+  header button,
+  a {
+    min-width: 38px;
+  }
+  p {
+    font-size: 14px;
+  }
+  nav,
+  section {
+    flex-wrap: nowrap;
+    overflow: auto;
+    justify-content: start;
+  }
+  nav > *,
+  section > * {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none;
+  }
+}

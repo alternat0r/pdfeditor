@@ -1,3 +1,4 @@
+import './ui.js';
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees } from "pdf-lib";

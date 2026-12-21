@@ -10,7 +10,12 @@ const result = await build({
   define: { "import.meta.url": "location.href" },
 });
 const html =
-  fs.readFileSync("shell.html", "utf8") +
+  fs
+    .readFileSync("shell.html", "utf8")
+    .replace(
+      "<!--theme-->",
+      () => `<style>${fs.readFileSync("style.css", "utf8")}</style>`,
+    ) +
   "<script>" +
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") +
   "</script>";

@@ -4,149 +4,13 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   /><title>pdfeditor</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #edf1ef;
-      color: #163632;
-      font: 15px system-ui;
-    }
-    header,
-    nav,
-    section {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 12px 4%;
-      background: white;
-      border-bottom: 1px solid #dae3df;
-    }
-    strong {
-      font: bold 30px Georgia;
-      letter-spacing: -1px;
-      margin-right: auto;
-    }
-    strong i {
-      color: #07856a;
-    }
-    button,
-    select,
-    label,
-    a,
-    input {
-      font: inherit;
-      color: inherit;
-      border: 1px solid #d5dfda;
-      border-radius: 8px;
-      background: white;
-      padding: 9px 13px;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    button:hover,
-    label:hover,
-    a:hover {
-      background: #edf7f3;
-    }
-    button:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-    .primary,
-    .active,
-    #start {
-      background: #076952 !important;
-      color: white;
-      border-color: transparent;
-    }
-    article {
-      max-width: 640px;
-      margin: 11vh auto;
-      background: white;
-      border-radius: 22px;
-      padding: 56px 24px;
-      text-align: center;
-      box-shadow: 0 14px 50px #1636320c;
-    }
-    svg {
-      width: 100px;
-    }
-    h1 {
-      font: bold clamp(32px, 5vw, 48px) Georgia;
-      letter-spacing: -2px;
-      margin: 20px 0 12px;
-    }
-    p,
-    small {
-      color: #54716b;
-      line-height: 1.6;
-    }
-    #start {
-      display: inline-block;
-      margin: 18px 0;
-      padding: 14px 28px;
-    }
-    nav,
-    section {
-      justify-content: center;
-    }
-    section {
-      background: #fafcfb;
-    }
-    input {
-      width: 72px;
-      padding: 6px;
-    }
-    #color {
-      height: 36px;
-      width: 46px;
-    }
-    main {
-      text-align: center;
-      overflow: auto;
-      padding: 24px 0;
-    }
-    canvas {
-      box-shadow: 0 3px 18px #17353122;
-      touch-action: none;
-      cursor: crosshair;
-    }
-    #msg {
-      text-align: center;
-      color: #a43b24;
-    }
-    #name {
-      max-width: 30vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    [hidden] {
-      display: none !important;
-    }
-    @media (max-width: 600px) {
-      body {
-        font-size: 13px;
-      }
-      button,
-      select,
-      label,
-      a {
-        padding: 8px;
-      }
-      article {
-        margin: 6vh 12px;
-      }
-    }
-  </style>
+
+  <!--theme-->
   <header>
-    <strong><i>◩</i> pdfeditor</strong><small id="name">Local PDF editor</small
+    <strong>pdfeditor</strong><small id="name"></small
     ><a href="./index.html" download="pdfeditor.html" id="offline"
-      >Download offline app</a
+      ><span>Download offline app</span></a
+    ><button id="theme"></button
     ><button id="save" class="primary" hidden>Save PDF</button>
   </header>
   <input
@@ -190,17 +54,16 @@
       Add notes, sign by hand, or combine documents.<br />Your files stay in
       this browser tab.
     </p>
-    <label id="start" for="files">Open PDF files</label><br /><small
+    <button id="start">Open PDF files</button><br /><small
       >or drop one or more PDFs here</small
     >
   </article>
   <div id="editor" hidden>
     <nav>
-      <label for="files">+ Append PDF</label
+      <button id="append">Append PDF</button
       ><select id="pages" aria-label="Page"></select
       ><button id="left">Move earlier</button
-      ><button id="right">Move later</button
-      ><button id="rotate">Rotate ↻</button
+      ><button id="right">Move later</button><button id="rotate">Rotate</button
       ><button id="remove">Delete page</button
       ><button id="split">Save this page</button>
     </nav>
@@ -208,7 +71,7 @@
       <button data-mode="Text" class="active">Text</button
       ><button data-mode="Pen">Pen / Sign</button
       ><button data-mode="Highlight">Highlight</button
-      ><label for="image">Image</label
+      ><button id="insert">Image</button
       ><input id="color" type="color" value="#1457ae" aria-label="Ink" /><input
         id="size"
         type="number"

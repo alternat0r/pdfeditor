@@ -16,7 +16,27 @@ try {
   });
   await p.goto(pathToFileURL("dist/index.html").href);
   assert.equal(await p.title(), "pdfeditor");
-  assert.equal(await p.locator('#offline').getAttribute('download'), 'pdfeditor.html');
+  assert.equal(
+    await p.locator("#offline").getAttribute("download"),
+    "pdfeditor.html",
+  );
+  await p.emulateMedia({ colorScheme: "light" });
+  await p.reload();
+  assert.equal(
+    await p
+      .locator("button:not(:has(svg)), label:not(:has(svg)), a:not(:has(svg))")
+      .count(),
+    0,
+  );
+  await p.click("#theme");
+  await p.reload();
+  assert.equal(
+    await p.evaluate(() => getComputedStyle(document.body).colorScheme),
+    "dark",
+  );
+  await p.setViewportSize({ width: 360, height: 780 });
+  assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await p.setViewportSize({ width: 1280, height: 800 });
   const doc = await PDFDocument.create();
   doc.addPage([400, 500]).drawText("Original", { x: 20, y: 440 });
   const file = {

@@ -1,3 +1,4 @@
+import "./tooltips.js";
 import {
   createElement,
   FilePenLine,

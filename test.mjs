@@ -58,6 +58,14 @@ try {
   assert.equal(await fitted(), 32);
   await p.setViewportSize({ width: 1280, height: 800 });
   assert.equal(await p.locator(".doc-tab").count(), 2);
+  await p.hover("#rotate");
+  await p.waitForSelector("[role=tooltip]");
+  assert.match(await p.innerText("[role=tooltip]"), /Rotate/);
+  await p.keyboard.press("Escape");
+  assert(await p.isHidden("[role=tooltip]"));
+  await p.hover(".close-tab");
+  await p.waitForSelector("[role=tooltip]");
+  assert.match(await p.innerText("[role=tooltip]"), /Close test.pdf/);
   await p.click("#rotate");
   assert(
     await p.evaluate(

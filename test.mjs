@@ -9,7 +9,7 @@ try {
   const p = await b.newPage({ offline: true });
   p.setDefaultTimeout(5000);
   p.on("pageerror", console.error);
-  p.on("dialog", (d) => d.accept("Reviewed"));
+  p.on("dialog", (d) => d.dismiss());
   const requests = [];
   p.on("request", (r) => {
     if (/^http/.test(r.url())) requests.push(r.url());
@@ -47,6 +47,16 @@ try {
   await p.setInputFiles("#files", [file, file]);
   await p.waitForSelector("#sheet");
   await p.click("#sheet", { position: { x: 90, y: 280 } });
+  assert.equal(await p.evaluate(() => document.activeElement.id), "inlineText");
+  await p.keyboard.type("Cancel");
+  await p.keyboard.press("Escape");
+  assert(await p.isDisabled("#undo"));
+  await p.click("#sheet", { position: { x: 90, y: 280 } });
+  await p.keyboard.type("Reviewed");
+  await p.keyboard.press("Enter");
+  assert(await p.isEnabled("#undo"));
+  await p.click("#sheet", { position: { x: 90, y: 360 } });
+  await p.keyboard.type("Approved");
   for (const id of ["rotate", "right", "remove", "undo", "redo", "undo"])
     await p.click("#" + id);
   const [d] = await Promise.all([p.waitForEvent("download"), p.click("#save")]);

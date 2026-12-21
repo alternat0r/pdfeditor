@@ -1,4 +1,4 @@
-import './ui.js';
+import "./ui.js";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees } from "pdf-lib";
@@ -16,12 +16,12 @@ let list = [],
 const past = [],
   future = [],
   state = () => ({ list, at });
-function change(next, index = at) {
+function change(next, index = at, refresh = render) {
   if (list.length) past.push(state());
   future.length = 0;
   list = next;
   at = index;
-  render();
+  refresh();
 }
 function history(from, to) {
   if (!from.length) return;
@@ -91,18 +91,16 @@ async function open(files) {
           useWasm: false,
           useWorkerFetch: false,
         }).promise;
-      src
-        .getPages()
-        .forEach((page, n) =>
-          added.push({
-            src,
-            view,
-            n,
-            angle: page.getRotation().angle,
-            marks: [],
-            name: f.name,
-          }),
-        );
+      src.getPages().forEach((page, n) =>
+        added.push({
+          src,
+          view,
+          n,
+          angle: page.getRotation().angle,
+          marks: [],
+          name: f.name,
+        }),
+      );
     }
     if (!added.length) throw Error();
     change([...list, ...added], list.length);
@@ -170,8 +168,8 @@ function overlay(c, page, viewport, extra) {
   }
 }
 async function render() {
-  const id = ++version,
-    page = list[at];
+  const id = ++version;
+  let page = list[at];
   $("msg").textContent = "";
   $("welcome").hidden = true;
   $("editor").hidden = $("save").hidden = false;
@@ -205,6 +203,52 @@ async function render() {
       viewport: pdf.getViewport({ scale, rotation: page.angle }),
     }).promise;
     if (id !== version) return;
+    const paper = document.createElement("div");
+    paper.className = "paper";
+    paper.append(c);
+    function typeHere(note) {
+      $("inlineText")?.blur();
+      const field = document.createElement("input");
+      field.id = "inlineText";
+      field.autocomplete = "off";
+      field.setAttribute("aria-label", "Add text to PDF");
+      const [x, y] = note.points[0],
+        ratio = width / vp.width;
+      const px = note.size * ratio;
+      Object.assign(field.style, {
+        left: x * ratio + "px",
+        top: y * ratio - px * 0.95 + "px",
+        fontSize: px + "px",
+        color: note.color,
+        maxWidth: Math.max(12, width - x * ratio) + "px",
+      });
+      field.onkeydown = (e) => {
+        if (e.isComposing) return;
+        if (e.key === "Escape") field.value = "";
+        if (e.key === "Escape" || e.key === "Enter") {
+          e.preventDefault();
+          field.blur();
+        }
+      };
+      field.onblur = () => {
+        field.remove();
+        select("Text");
+        if (!field.value.trim() || page !== list[at]) return;
+        note.text = field.value;
+        const next = list.slice();
+        next[at] = { ...page, marks: [...page.marks, note] };
+        // Keep the canvas in place so a second click can start another note.
+        change(next, at, () => {
+          page = next[at];
+          $("undo").disabled = false;
+          $("redo").disabled = true;
+          redraw();
+        });
+      };
+      paper.append(field);
+      field.focus({ preventScroll: true });
+      $("hint").textContent = "Enter or click away to add text · Esc to cancel";
+    }
     let mark;
     const point = (e) => {
       const r = c.getBoundingClientRect();
@@ -241,9 +285,10 @@ async function render() {
         picture: mode === "Image" ? picture : null,
       };
       if (mode === "Text") {
-        mark.text = prompt("Text to add");
-        if (mark.text) commit();
+        e.preventDefault();
+        const note = mark;
         mark = null;
+        typeHere(note);
       } else c.setPointerCapture(e.pointerId);
     };
     c.onpointermove = (e) => {
@@ -264,7 +309,7 @@ async function render() {
       redraw();
     };
     redraw();
-    $("stage").append(c);
+    $("stage").append(paper);
   } catch (e) {
     console.error(e);
     $("msg").textContent = "Unable to render this page.";

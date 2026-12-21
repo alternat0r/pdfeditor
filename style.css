@@ -1,3 +1,31 @@
+.paper {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+.paper canvas {
+  display: block;
+}
+#inlineText {
+  position: absolute;
+  min-height: 0;
+  height: 1.2em;
+  field-sizing: content;
+  min-width: 1ch;
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  outline: 1px dashed #17816e;
+  outline-offset: 2px;
+  background: #ffffff70;
+  color-scheme: light;
+  font: normal 16px/1.2 Arial;
+  cursor: text;
+}
+body:has([data-mode="Text"].active) canvas {
+  cursor: text;
+}
 * {
   box-sizing: border-box;
 }

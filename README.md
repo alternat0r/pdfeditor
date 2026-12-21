@@ -1,5 +1,7 @@
 # pdfeditor
 
+**[Open pdfeditor in your browser](https://alternat0r.github.io/pdfeditor/)**
+
 Use pdfeditor to add notes, sign a PDF by hand, or combine several PDFs into one file. It runs in your browser, even offline. Your PDFs stay on your device. The app does not upload them.
 
 ## Get started
@@ -17,6 +19,10 @@ Open `pdfeditor.html` in Chrome. If you downloaded the source code from GitHub, 
 Open several files at once or drop them into the editor. Each PDF opens in its own tab. Click **Open PDF** to add more tabs. Each tab keeps its own page, zoom, edits and undo history.
 
 A dot next to the file name means you have unsaved changes. **Save PDF** downloads only the current tab. Click the **×** next to a file name to close it.
+
+## Find a page
+
+Scroll through the thumbnails on the left and click a page to edit it. The current page has a highlighted border. Use the **Page thumbnails** button at the start of the toolbar to hide or show the list. On small screens, the list starts closed.
 
 ## Browse five pages at a time
 

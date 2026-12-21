@@ -83,6 +83,7 @@ function activate(tab) {
     picture = null;
     at = 0;
     $("stage").replaceChildren();
+    clearThumbnails();
     $("editor").hidden = $("save").hidden = true;
     $("welcome").hidden = false;
     $("name").textContent = $("msg").textContent = "";
@@ -324,6 +325,108 @@ for (const [key, d] of [
     at = groupStart() + d * groupSize;
     render();
   };
+async function previewCanvas(page, maxWidth, maxHeight, valid) {
+  const pdf = await page.view.getPage(page.n + 1);
+  if (!valid()) return;
+  const vp = pdf.getViewport({ scale: 1, rotation: page.angle });
+  const scale = Math.min(maxWidth / vp.width, maxHeight / vp.height),
+    c = canvas();
+  c.width = Math.ceil(vp.width * scale);
+  c.height = Math.ceil(vp.height * scale);
+  await pdf.render({
+    canvasContext: c.getContext("2d"),
+    viewport: pdf.getViewport({ scale, rotation: page.angle }),
+  }).promise;
+  if (!valid()) return;
+  overlay(c, page, vp);
+  return c;
+}
+const sidebar = $("sidebar"),
+  thumbs = $("thumbs"),
+  narrow = matchMedia("(max-width: 760px)");
+let showPages = !narrow.matches,
+  shownList;
+// Only keep canvases near the visible part of the page list.
+const observer = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!target.isConnected) continue;
+      const token = Symbol();
+      target.token = token;
+      if (!isIntersecting) {
+        target.querySelector("canvas")?.remove();
+        continue;
+      }
+      if (target.querySelector("canvas")) continue;
+      const valid = () => target.isConnected && target.token === token;
+      previewCanvas(target.page, 252, 300, valid)
+        .then((c) => {
+          if (c && valid()) target.prepend(c);
+        })
+        .catch(() => {
+          if (valid())
+            target.title = "Preview unavailable. Click to open page.";
+        });
+    }
+  },
+  { root: thumbs, rootMargin: "240px 0px" },
+);
+function clearThumbnails() {
+  observer.disconnect();
+  thumbs.replaceChildren();
+  shownList = null;
+  sidebar.hidden = true;
+}
+function syncThumbnails() {
+  $("togglePages").setAttribute("aria-expanded", String(showPages));
+  if (!showPages) {
+    clearThumbnails();
+    return;
+  }
+  sidebar.hidden = false;
+  if (shownList !== list) {
+    $("pageCount").textContent = `Pages · ${list.length}`;
+    while (thumbs.children.length > list.length) {
+      observer.unobserve(thumbs.lastChild);
+      thumbs.lastChild.remove();
+    }
+    list.forEach((page, i) => {
+      const old = thumbs.children[i];
+      if (old?.page === page) return;
+      const button = document.createElement("button");
+      button.className = "thumb";
+      button.page = page;
+      const label = document.createElement("span");
+      label.textContent = `Page ${i + 1}`;
+      button.append(label);
+      button.onclick = () => {
+        at = i;
+        active.grid = false;
+        if (narrow.matches) showPages = false;
+        render();
+        $("stage").scrollTo(0, 0);
+      };
+      if (old) {
+        observer.unobserve(old);
+        old.replaceWith(button);
+      } else thumbs.append(button);
+      observer.observe(button);
+    });
+    shownList = list;
+  }
+  thumbs.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  const current = thumbs.children[at];
+  current.setAttribute("aria-current", "page");
+  current.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+$("togglePages").onclick = () => {
+  showPages = !showPages;
+  render();
+};
+narrow.onchange = () => {
+  showPages = !narrow.matches;
+  if (active) render();
+};
 async function showGroup(id) {
   const start = groupStart(),
     end = Math.min(start + groupSize, list.length);
@@ -347,20 +450,8 @@ async function showGroup(id) {
         render();
       };
       grid.append(button);
-      const pdf = await page.view.getPage(page.n + 1);
-      if (id !== version) return;
-      const vp = pdf.getViewport({ scale: 1, rotation: page.angle });
-      const scale = Math.min(620 / vp.width, 920 / vp.height),
-        c = canvas();
-      c.width = Math.ceil(vp.width * scale);
-      c.height = Math.ceil(vp.height * scale);
-      await pdf.render({
-        canvasContext: c.getContext("2d"),
-        viewport: pdf.getViewport({ scale, rotation: page.angle }),
-      }).promise;
-      if (id !== version) return;
-      overlay(c, page, vp);
-      button.prepend(c);
+      const c = await previewCanvas(page, 620, 920, () => id === version);
+      if (c) button.prepend(c);
     }),
   );
 }
@@ -383,6 +474,7 @@ async function render() {
   $("stage").replaceChildren();
   try {
     const grid = !!active.grid;
+    syncThumbnails();
     $("editor").classList.toggle("overview", grid);
     $("overview").setAttribute("aria-pressed", String(grid));
     for (const key of ["prevGroup", "nextGroup", "range"])
@@ -395,7 +487,7 @@ async function render() {
     const pdf = await page.view.getPage(page.n + 1),
       vp = pdf.getViewport({ scale: 1, rotation: page.angle });
     if (id !== version) return;
-    const fitWidth = Math.min(900, innerWidth - 32);
+    const fitWidth = Math.min(900, $("stage").clientWidth - 32);
     active.fitPercent = Math.round((100 * fitWidth) / vp.width);
     const width =
       active.zoom === "Fit"
@@ -453,6 +545,7 @@ async function render() {
         // Keep the canvas in place so a second click can start another note.
         change(next, at, () => {
           page = next[at];
+          syncThumbnails();
           $("undo").disabled = false;
           $("redo").disabled = true;
           redraw();

@@ -71,6 +71,7 @@
       <button id="newTab">Open PDF</button>
     </div>
     <nav>
+      <button id="togglePages" aria-controls="sidebar">Page thumbnails</button>
       <button id="overview" aria-pressed="false">5-page view</button>
       <button id="prevGroup" hidden>Previous 5</button
       ><span id="range" hidden></span
@@ -107,5 +108,11 @@
     <center><small id="hint">Click the page to add text</small></center>
   </div>
   <div role="status" id="msg"></div>
-  <main id="stage"></main>
+  <div id="workspace">
+    <aside id="sidebar" aria-label="Page thumbnails" hidden>
+      <div id="pageCount"></div>
+      <div id="thumbs"></div>
+    </aside>
+    <main id="stage"></main>
+  </div>
 </html>

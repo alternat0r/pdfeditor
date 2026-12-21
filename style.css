@@ -1,4 +1,73 @@
-#editor :is(#zoomIn, #zoomOut, #fit) {
+body:has(#editor:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+#workspace {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+#stage {
+  flex: 1;
+  min-width: 0;
+  scrollbar-gutter: stable;
+}
+#sidebar {
+  width: 168px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-right: 1px solid var(--edge);
+}
+#pageCount {
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+#thumbs {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 8px;
+  overscroll-behavior: contain;
+}
+#thumbs .thumb {
+  display: flex;
+  width: 100%;
+  height: 186px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#thumbs .thumb canvas {
+  width: 100%;
+  height: 145px;
+  object-fit: contain;
+  pointer-events: none;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px #0002);
+}
+#thumbs .thumb[aria-current],
+#togglePages[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  #sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 3;
+    box-shadow: 6px 0 18px #0002;
+  }
+}
+#editor :is(#zoomIn, #zoomOut, #fit, #togglePages) {
   font-size: 0;
   gap: 0;
   padding: 4px 6px;
@@ -89,7 +158,9 @@ body:has(#insert.active) #editor center {
   max-width: 90vw;
 }
 #editor.overview section,
-#editor.overview nav button:not(#overview, #prevGroup, #nextGroup) {
+#editor.overview
+  nav
+  button:not(#overview, #prevGroup, #nextGroup, #togglePages) {
   display: none;
 }
 #editor #overview[aria-pressed="true"],

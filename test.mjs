@@ -158,6 +158,15 @@ try {
       buffer: Buffer.from(await multi.save()),
     });
     await web.waitForSelector('.doc-tab:nth-child(1):has-text("book.pdf")');
+    assert.equal(await web.locator(".thumb").count(), 12);
+    await web.waitForSelector(".thumb canvas");
+    await web.locator(".thumb").last().click();
+    assert.equal(await web.inputValue("#pages"), "11");
+    await web.waitForSelector(".thumb[aria-current=page] canvas");
+    await web.click("#togglePages");
+    assert(await web.isHidden("#sidebar"));
+    await web.click("#togglePages");
+    await web.locator(".thumb").first().click();
     await web.click("#overview");
     await web.waitForFunction(
       () => document.querySelectorAll(".preview canvas").length === 5,
@@ -169,6 +178,7 @@ try {
     assert.equal(await web.locator(".preview").count(), 2);
     assert(await web.isDisabled("#nextGroup"));
     await web.locator(".doc-tab").first().click();
+    assert.equal(await web.locator(".thumb").count(), 1);
     await web.waitForSelector("#sheet");
     await web.locator(".doc-tab").last().click();
     await web.click("#prevGroup");

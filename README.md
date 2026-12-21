@@ -1,7 +1,58 @@
 # pdfeditor
 
-Open dist/index.html in Chrome after building, or download the standalone app from the hosted editor. Open multiple PDFs to merge them. Click to add text, drag to highlight, draw or place images. Save before closing: nothing is autosaved.
+Use pdfeditor to add notes, sign a PDF by hand, or combine several PDFs into one file. It runs in your browser, even offline. Your PDFs stay on your device. The app does not upload them.
 
-Marks are flattened as transparent images. This is not secure redaction or existing text editing. Work on copies of ordinary unencrypted PDFs: bookmarks, forms, digital signatures and other document-level features may not survive export.
+## Get started
 
-Development: Node 24 and Chrome. Run npm ci, npm run build, then npm test. Tests use Chrome offline and a temporary local HTTP server. Enable Settings → Pages → GitHub Actions before deploying main. Only dist is published. The service worker caches the app, not user files. Browser storage may be cleared; keep the standalone HTML for reliable offline use.
+Open `pdfeditor.html` in Chrome. If you downloaded the source code from GitHub, [build the app first](#build-the-app).
+
+1. Click **Open PDF files** or drag a PDF into the editor.
+2. Choose a tool. For example, select **Text**, click where you want a note, and type it.
+3. Click **Save PDF** to download an edited copy. Your original file stays unchanged.
+
+**Save before you close or refresh the tab.** The editor does not save your work automatically.
+
+## Common tasks
+
+| Task | How to do it |
+| --- | --- |
+| Draw a signature | Select **Pen / Sign** and draw on the page. |
+| Highlight a passage | Select **Highlight** and drag across the text. |
+| Add a picture | Click **Image**, choose a PNG or JPEG, then drag a box on the page. |
+| Combine PDFs | Open several files at once, or click **+ Append PDF** to add another file at the end. |
+| Change the page order | Choose a page, then click **Move earlier** or **Move later**. |
+| Save one page as a PDF | Choose the page and click **Save this page**. |
+
+You can also rotate or delete the selected page. Use **Undo** to reverse a change or **Redo** to put it back.
+
+## Use it offline
+
+If you're using the web version, click **Download offline app** and keep `pdfeditor.html`. That file contains the whole editor. You can copy it to another computer and open it in Chrome without an internet connection.
+
+## Before you share a PDF
+
+- You can add text, but you can't change the original words. The editor saves your notes and drawings as images on the page.
+- **Drawing over private information does not remove it.** Use a dedicated redaction tool to remove sensitive text.
+- The editor can't open password-protected PDFs.
+- Check the saved copy before sharing it. Forms and bookmarks may not carry over, and editing a digitally signed PDF can invalidate its signature.
+
+## Build the app
+
+Install [Node.js 24](https://nodejs.org/) and open a terminal in the project folder. Run:
+
+```sh
+npm ci
+npm run build
+```
+
+Open `dist/index.html` in Chrome. You can copy this file anywhere and rename it `pdfeditor.html`. You don't need to run a server.
+
+To run the browser tests, install Google Chrome and run `npm test` after the build.
+
+## Host on GitHub Pages
+
+If your repository supports GitHub Pages, go to **Settings → Pages** and choose **GitHub Actions** as the source. Push to `main` or run **Publish pdfeditor** from the **Actions** tab. The workflow builds and tests the app, then publishes the `dist` folder.
+
+## License
+
+[GNU General Public License, version 3](LICENSE)

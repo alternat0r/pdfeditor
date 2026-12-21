@@ -2,7 +2,8 @@ import "./ui.js";
 import { mountTextEditor } from "./native-text.js";
 import { setupFind } from "./find.js";
 import { setupLibrary } from "./library.js";
-import { createElement, FileText, Move, X } from "lucide";
+import { createElement, FileText, Move, X, Trash2 } from "lucide";
+import { setupRecent } from "./recent.js";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
@@ -18,7 +19,8 @@ let list = [],
   picture,
   busy = false;
 const tabs = [];
-setupLibrary(tabs, paint, (asset) => {
+const rememberFiles = setupRecent(open);
+const rememberMark = setupLibrary(tabs, paint, (asset) => {
   picture = asset;
   select("Image");
   $("hint").textContent = "Click to place or drag to resize";
@@ -311,6 +313,7 @@ async function open(files, target) {
       groups.push(added);
     }
     if (!target) {
+      rememberFiles(files);
       activate(groups.map(newTab)[0]);
       return;
     }
@@ -621,9 +624,27 @@ async function render() {
       active.zoom === "Fit" ? "calc(100% - 32px)" : width + "px";
     paper.style.containerType = "inline-size";
     paper.append(c);
-    function typeHere(note) {
+    function typeHere(note, index = -1) {
       $("inlineText")?.blur();
+      const original = page.marks[index];
+      let cancelled = false;
+      const remove = document.createElement("button");
+      remove.id = "deleteDraft";
+      remove.tabIndex = -1;
+      remove.setAttribute("aria-label", "Delete text");
+      remove.append(createElement(Trash2));
+      remove.onpointerdown = (e) => e.preventDefault();
+      remove.onclick = () => {
+        field.value = "";
+        field.blur();
+      };
       const field = document.createElement("input");
+      if (original) {
+        field.value = original.text;
+        c.getContext("2d").drawImage(base, 0, 0);
+        overlay(c, { marks: page.marks.filter((_, i) => i !== index) }, vp);
+        paper.append(remove);
+      }
       field.id = "inlineText";
       field.autocomplete = "off";
       field.setAttribute("aria-label", "Add text to PDF");
@@ -645,6 +666,8 @@ async function render() {
         });
         grip.style.left = `clamp(0px, calc(${x * ratio}cqw - 34px), 100% - 30px)`;
         grip.style.top = `clamp(0px, ${y * ratio - fontWidth * 0.95}cqw, 100% - 30px)`;
+        remove.style.left = `clamp(35px, ${x * ratio}cqw, 100% - 30px)`;
+        remove.style.top = `clamp(0px, ${y * ratio + fontWidth * 0.3}cqw, 100% - 30px)`;
         if ((x * ratio * c.offsetWidth) / 100 < 34)
           grip.style.top = `clamp(0px, ${y * ratio + fontWidth * 0.3}cqw, 100% - 30px)`;
       }
@@ -673,20 +696,55 @@ async function render() {
       };
       field.onkeydown = (e) => {
         if (e.isComposing) return;
-        if (e.key === "Escape") field.value = "";
+        if (e.key === "Escape") cancelled = true;
         if (e.key === "Escape" || e.key === "Enter") {
           e.preventDefault();
           field.blur();
         }
       };
       field.onblur = () => {
+        remove.remove();
         grip.remove();
         field.remove();
-        select(note.mode);
-        if (!field.value.trim() || page !== list[at]) return;
+        select(mode);
+        if (page !== list[at]) return;
+        if (cancelled || (!original && !field.value.trim())) {
+          redraw();
+          return;
+        }
         note.text = field.value;
         const next = list.slice();
-        next[at] = { ...page, marks: [...page.marks, note] };
+        const marks = page.marks.slice();
+        if (original) {
+          if (!note.text.trim()) marks.splice(index, 1);
+          else {
+            const matrix = new DOMMatrix(vp.transform).multiply(
+              new DOMMatrix(original.inverse),
+            );
+            const anchor = matrix.transformPoint(
+              new DOMPoint(...original.points[0]),
+            );
+            const delta = new DOMMatrix(vp.transform)
+              .inverse()
+              .transformPoint(
+                new DOMPoint(
+                  note.points[0][0] - anchor.x,
+                  note.points[0][1] - anchor.y,
+                  0,
+                  0,
+                ),
+              );
+            if (note.text === original.text && !delta.x && !delta.y) {
+              redraw();
+              return;
+            }
+            const inverse = original.inverse.slice();
+            inverse[4] += delta.x;
+            inverse[5] += delta.y;
+            marks[index] = { ...original, text: note.text, inverse };
+          }
+        } else marks.push(note);
+        next[at] = { ...page, marks };
         // Keep the canvas in place so a second click can start another note.
         change(next, at, () => {
           page = next[at];
@@ -698,6 +756,7 @@ async function render() {
       };
       paper.append(field, grip);
       field.focus({ preventScroll: true });
+      if (original) field.select();
       $("hint").textContent = "Enter or click away to add text · Esc to cancel";
     }
     let mark, drag;
@@ -747,6 +806,7 @@ async function render() {
           continue;
         drag = {
           i,
+          anchor: matrix.transformPoint(new DOMPoint(x, y)),
           marks: page.marks.slice(),
           move(event) {
             const [px, py] = point(event),
@@ -778,10 +838,14 @@ async function render() {
       overlay(c, drag ? { marks: drag.marks } : page, vp, mark);
     }
     function commit() {
+      rememberMark(mark, page.marks);
       update({ marks: [...page.marks, mark] });
     }
     c.onpointerdown = (e) => {
-      if (mode === "Edit") return;
+      if (mode === "Edit") {
+        if (e.isPrimary && !e.button) startDrag(e, true);
+        return;
+      }
       if (!e.isPrimary || e.button) return;
       if (mode === "Move") return startDrag(e);
       if (mode === "Text") {
@@ -830,7 +894,12 @@ async function render() {
         const done = drag;
         drag = null;
         if (done.moved) update({ marks: done.marks });
-        else redraw();
+        else if (page.marks[done.i].text) {
+          typeHere(
+            { ...page.marks[done.i], points: [[done.anchor.x, done.anchor.y]] },
+            done.i,
+          );
+        } else redraw();
         return;
       }
       if (mark && e.isPrimary) {

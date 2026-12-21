@@ -509,6 +509,52 @@ body:has(#insert.active) #editor center {
 .paper canvas {
   display: block;
 }
+#deleteDraft {
+  position: absolute;
+  z-index: 2;
+  min-height: 29px;
+  width: 29px;
+  height: 29px;
+  padding: 4px;
+  background: var(--paper);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+#editor section button.assetArrow {
+  font-size: 0;
+  gap: 0;
+  padding-inline: 1px;
+  margin-left: -5px;
+  width: 20px;
+}
+.assetArrow svg {
+  width: 14px;
+}
+#quickAsset {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 10px;
+  width: 225px;
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: 0 8px 30px #0002;
+}
+#quickAsset .place {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+#quickAsset canvas {
+  pointer-events: none;
+  background: white;
+  max-width: 100%;
+  max-height: 90px;
+  object-fit: contain;
+  box-shadow: none;
+}
 #moveDraft {
   position: absolute;
   z-index: 1;
@@ -587,8 +633,7 @@ body {
     sans-serif;
 }
 body:has(article:not([hidden])) {
-  background:
-    radial-gradient(ellipse at 50% 32%, var(--soft), transparent 64%), var(--bg);
+  background: var(--paper);
 }
 header,
 nav,
@@ -688,26 +733,92 @@ button:disabled {
 #start:hover {
   filter: brightness(1.09);
 }
-article {
-  width: min(590px, 92%);
-  margin: clamp(36px, 11vh, 140px) auto 20px;
-  padding: clamp(32px, 6vw, 60px) 18px;
-  text-align: center;
-  background: var(--paper);
-  border: 1px solid var(--edge);
-  border-radius: 26px;
-  box-shadow: 0 18px 65px var(--shadow);
+#welcome {
+  width: min(850px, 92%);
+  margin: clamp(25px, 7vh, 80px) auto 20px;
 }
-article > svg {
-  width: 92px;
-  height: 92px;
-  stroke-width: 3;
+.homeHeading,
+.fileEntry,
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-h1 {
-  font-size: clamp(28px, 5vw, 42px);
-  line-height: 1.2;
-  letter-spacing: -0.05em;
-  margin: 22px 0 12px;
+.homeHeading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.homeHeading h1 {
+  font-size: clamp(22px, 4vw, 30px);
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+.homeHeading h2 {
+  font-size: 17px;
+  margin: 8px 0;
+}
+#dropArea {
+  margin: 22px 0 32px;
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  padding: 32px 10px;
+  border: 1px dashed var(--muted);
+  border-radius: 6px;
+  background: var(--bg);
+  font-weight: 600;
+}
+#dropArea svg {
+  width: 29px;
+  height: 29px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+#dropArea small {
+  font-weight: 400;
+}
+#historyList {
+  border-block: 1px solid var(--edge);
+  padding: 10px 0;
+  color: var(--muted);
+}
+.fileEntry + .fileEntry {
+  border-top: 1px solid var(--edge);
+}
+.reopen {
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  padding: 12px 6px;
+  gap: 12px;
+}
+.reopen span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reopen small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.privacy {
+  margin: 24px 0 12px;
+  align-items: flex-start;
+}
+.privacy label {
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#remember {
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  margin: 3px 0;
+  accent-color: var(--accent);
 }
 p,
 small,
@@ -722,10 +833,8 @@ small {
   font-size: 13px;
 }
 #start {
-  margin: 28px 0 12px;
-  padding: 14px 26px;
-  font-size: 16px;
-  border-radius: 13px;
+  padding: 10px 14px;
+  border-radius: 6px;
 }
 nav,
 section {

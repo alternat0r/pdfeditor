@@ -24,6 +24,16 @@ This changes the text in the PDF itself. The editor tries to keep the original f
 
 PDFs often store a line in separate pieces. Edit one piece at a time and check the spacing. Longer text won't push other words out of the way. Scans, letters drawn as shapes and text inside nested graphics aren't editable with this tool.
 
+## Change text you added
+
+With **Add text** selected, click the text again to change it. Press Enter to keep the change or Esc to cancel. Click the trash icon to delete it. Drag the text to move it. You can undo each change.
+
+## Recently opened PDFs
+
+Close the last document tab to return to **Documents**. Click a file name to reopen the original PDF. Unsaved changes aren't included.
+
+By default, this list disappears when you refresh or close the browser tab. On a private device, turn on **Keep recent PDFs on this device** to save up to five original PDFs in this browser profile. Anyone using the profile can open them. Use **Clear list** to remove the copies.
+
 ## Work with several PDFs
 
 Open several files at once or drop them into the editor. Each PDF opens in its own tab. Click **Open PDF** to add more tabs. Each tab keeps its own page, zoom, edits and undo history.
@@ -73,6 +83,8 @@ You can change text and notes added in this session. For existing PDF text, repl
 Check the result before saving. Replacing words doesn't reflow paragraphs, so longer text may overlap nearby content.
 
 ## Reuse a signature or image
+
+Click the small arrow beside **Pen / Sign** or **Image** for a preview of the last signature or picture. Select the preview, then click the page to place it.
 
 1. Draw a signature with **Pen / Sign** or place a picture with **Image**.
 2. Click **Reuse** to see signatures and images added in your open tabs. Consecutive pen strokes on the same page appear together.

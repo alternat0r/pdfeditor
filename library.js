@@ -55,6 +55,14 @@ function png(source) {
   );
 }
 export function setupLibrary(tabs, paint, choose) {
+  const latest = {},
+    signatures = new WeakSet(),
+    quick = $("quickAsset");
+  function use(source, kind) {
+    if (kind === "Signature") signatures.add(source);
+    latest[kind] = source;
+    choose(source);
+  }
   const dialog = $("library"),
     recent = $("recent"),
     saved = $("saved"),
@@ -76,7 +84,7 @@ export function setupLibrary(tabs, paint, choose) {
       .drawImage(source, 0, 0, preview.width, preview.height);
     place.append(preview, kind);
     place.onclick = () => {
-      choose(source);
+      use(source, kind);
       dialog.close();
     };
     action.className = id ? "forget" : "store";
@@ -155,7 +163,12 @@ export function setupLibrary(tabs, paint, choose) {
           flush();
           if (mark.mode === "Image" && !seen.has(mark.picture)) {
             seen.add(mark.picture);
-            recent.append(card(mark.picture, "Image"));
+            recent.append(
+              card(
+                mark.picture,
+                signatures.has(mark.picture) ? "Signature" : "Image",
+              ),
+            );
           }
         }
         flush();
@@ -164,5 +177,57 @@ export function setupLibrary(tabs, paint, choose) {
       recent.textContent = "Draw with Pen / Sign or add an image first.";
     dialog.showModal();
     refresh();
+  };
+  for (const kind of ["Signature", "Image"]) {
+    const arrow = $("recent" + kind);
+    arrow.setAttribute("aria-controls", "quickAsset");
+    arrow.onclick = async () => {
+      const rect = arrow.getBoundingClientRect();
+      quick.style.left =
+        Math.max(6, Math.min(innerWidth - 232, rect.right - 180)) + "px";
+      quick.style.top = rect.bottom + 5 + "px";
+      quick.textContent = "Loading…";
+      quick.showPopover();
+      quick.dataset.kind = kind;
+      let source = latest[kind];
+      if (!source)
+        try {
+          const record = (await database((s) => s.getAll()))
+            .reverse()
+            .find((r) => r.kind === kind);
+          if (record) source = await createImageBitmap(record.blob);
+        } catch {}
+      if (quick.dataset.kind !== kind || !quick.matches(":popover-open"))
+        return;
+      if (!source) {
+        quick.textContent = `No recent ${kind.toLowerCase()} yet.`;
+        return;
+      }
+      const place = card(source, kind).querySelector(".place");
+      place.lastChild.textContent = "Reuse last " + kind.toLowerCase();
+      place.onclick = () => {
+        quick.hidePopover();
+        use(source, kind);
+      };
+      quick.replaceChildren(place);
+    };
+  }
+  return (mark, previous) => {
+    if (mark.mode === "Image")
+      latest[signatures.has(mark.picture) ? "Signature" : "Image"] =
+        mark.picture;
+    if (mark.mode === "Pen") {
+      const strokes = [mark];
+      for (let i = previous.length - 1; i >= 0; i--) {
+        const prior = previous[i];
+        if (
+          prior.mode !== "Pen" ||
+          String(prior.inverse) !== String(mark.inverse)
+        )
+          break;
+        strokes.push(prior);
+      }
+      latest.Signature = signature(strokes.reverse(), paint);
+    }
   };
 }

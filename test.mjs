@@ -147,6 +147,18 @@ try {
   await p.waitForSelector("#sheet");
   assert.deepEqual(await ink(), [false, true]);
   assert(await p.isEnabled("#undo"));
+  const clickText = () => p.click("#sheet", { position: { x: 510, y: 260 } });
+  await clickText();
+  assert.equal(await p.inputValue("#inlineText"), "Reviewed");
+  await p.fill("#inlineText", "Revised");
+  await p.press("#inlineText", "Enter");
+  await clickText();
+  assert.equal(await p.inputValue("#inlineText"), "Revised");
+  await p.click("#deleteDraft");
+  assert.deepEqual(await ink(), [false, false]);
+  await p.click("#undo");
+  await p.waitForSelector("#sheet");
+  assert.deepEqual(await ink(), [false, true]);
   await p.click("#sheet", { position: { x: 90, y: 360 } });
   await p.keyboard.type("Approved");
   for (const id of ["rotate", "right", "remove", "undo", "redo", "undo"])
@@ -178,6 +190,15 @@ try {
     await p.mouse.down();
     await p.mouse.move(box.x + 240, box.y + 140, { steps: 8 });
     await p.mouse.up();
+  }
+  for (const kind of ["Signature", "Image"]) {
+    await p.click("#recent" + kind);
+    await p.click("#quickAsset .place");
+    assert(
+      await p
+        .locator("#insert")
+        .evaluate((b) => b.classList.contains("active")),
+    );
   }
   await p.click("#reuse");
   assert.equal(await p.locator("#recent .asset").count(), 2);
@@ -228,6 +249,25 @@ try {
       .click();
   }
   await fresh.waitForFunction(() => !document.querySelector("#saved .asset"));
+  const home = await offline.newPage();
+  home.setDefaultTimeout(5000);
+  await home.goto(pathToFileURL("dist/index.html").href);
+  await home.waitForSelector("#remember:enabled");
+  assert.equal(await home.locator(".reopen").count(), 0);
+  await home.check("#remember");
+  await home.setInputFiles("#files", file);
+  await home.waitForSelector("#sheet");
+  await home.click(".close-tab");
+  await home.waitForSelector(".reopen");
+  await home.reload();
+  await home.click(".reopen");
+  await home.waitForSelector("#sheet");
+  await home.click(".close-tab");
+  await home.click("#clearRecent");
+  await home.waitForSelector("#historyInfo:not([data-saving])");
+  await home.reload();
+  await home.waitForSelector("#remember:enabled");
+  assert.equal(await home.locator(".reopen").count(), 0);
   console.log("Offline signature and image reuse passed");
   const direct = await offline.newPage();
   direct.setDefaultTimeout(6000);

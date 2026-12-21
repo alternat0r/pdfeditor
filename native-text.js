@@ -179,8 +179,11 @@ export async function mountTextEditor(paper, page, vp, loadView, commit) {
     status.textContent = source.runs.length
       ? "Click outlined text to edit • Enter to apply • Esc to cancel"
       : "No editable text objects on this page. Scans and outlined lettering need OCR.";
+    const matrix = new DOMMatrix(vp.transform);
     for (const run of source.runs) {
-      const [x1, y1, x2, y2] = vp.convertToViewportRectangle(run.rect);
+      const [left, bottom, right, top] = run.rect;
+      const { x: x1, y: y1 } = matrix.transformPoint(new DOMPoint(left, bottom));
+      const { x: x2, y: y2 } = matrix.transformPoint(new DOMPoint(right, top));
       const button = document.createElement("button");
       button.className = "pdf-run";
       button.textContent = run.value;

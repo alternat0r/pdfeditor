@@ -4,12 +4,12 @@
     "esbuild": "^0.28.2",
     "lucide": "^1.94.0",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^5.4.624",
+    "pdfjs-dist": "^6.5.438",
     "playwright-core": "^1.66.1"
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test.mjs"
+    "test": "node test.mjs && node test-render.mjs"
   },
   "devDependencies": {
     "prettier": "^3.10.3"

@@ -36,6 +36,10 @@ The most used actions also have buttons in the toolbar below the menu bar. On a 
 
 ![The File menu](images/file-menu.png)
 
+## Leaving with unsaved changes
+
+Pressing F5, Ctrl+R or Cmd+R shows the editor's own window, which lists the unsaved files. The browser's reload and close buttons show the browser's own prompt, whose wording a website can't change. If you choose to stay, the editor then tells you which files aren't saved.
+
 ## Recently opened PDFs
 
 Close the last document tab to return to **Documents**. Click a file name to reopen the original PDF. Unsaved changes aren't included.

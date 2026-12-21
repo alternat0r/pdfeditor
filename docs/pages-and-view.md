@@ -2,6 +2,12 @@
 
 [Documentation home](README.md)
 
+## Sort pages
+
+Drag a thumbnail in the left pane up or down and drop it where you want it. A line shows where the page will go.
+
+If you moved a page by accident, click **Reset order** above the thumbnails to return to the order from before you first dragged, or use **Undo** to reverse one step. Dragging needs a mouse or trackpad. On a phone, use **Page > Move earlier** or **Move later**.
+
 ## Merge PDFs and images
 
 1. Open the PDF you want to add to.

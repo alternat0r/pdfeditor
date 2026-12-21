@@ -259,6 +259,35 @@ try {
   assert(await p.isVisible("#printArea img >> nth=0"));
   await p.emulateMedia({ media: "screen" });
   await p.evaluate(() => dispatchEvent(new Event("afterprint")));
+  const long = await PDFDocument.create();
+  for (let i = 0; i < 4; i++) long.addPage([300, 400]);
+  await p.setInputFiles("#files", {
+    ...file,
+    name: "long.pdf",
+    buffer: Buffer.from(await long.save()),
+  });
+  await p.waitForSelector('.doc-tab:has-text("long.pdf")');
+  await p.waitForSelector("#sheet");
+  const names = () =>
+    p.evaluate(() =>
+      [...document.querySelectorAll(".thumb")].map(
+        (t, i) => (t.page.testName ??= i),
+      ),
+    );
+  const before = await names();
+  assert(await p.isHidden("#resetOrder"));
+  await p
+    .locator(".thumb")
+    .first()
+    .dragTo(p.locator(".thumb").nth(2), { targetPosition: { x: 60, y: 170 } });
+  assert.deepEqual((await names()).slice(0, 3), [
+    before[1],
+    before[2],
+    before[0],
+  ]);
+  await p.click("#resetOrder");
+  assert.deepEqual(await names(), before);
+  assert(await p.isHidden("#resetOrder"));
   await p.keyboard.press("F12");
   await p.waitForFunction(() => document.fullscreenElement);
   await p.keyboard.press("F12");

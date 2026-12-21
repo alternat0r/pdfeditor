@@ -155,7 +155,9 @@ function hasDraft() {
     "#inlineText,#editExisting,#fieldDialog[open],#linkDialog[open]",
   );
 }
-let approvedReload = false;
+let approvedReload = false,
+  stayTimer;
+window.addEventListener("pagehide", () => clearTimeout(stayTimer));
 window.addEventListener("beforeunload", (e) => {
   if (approvedReload) {
     approvedReload = false;
@@ -164,6 +166,17 @@ window.addEventListener("beforeunload", (e) => {
   if (tabs.some(dirty) || hasDraft()) {
     e.preventDefault();
     e.returnValue = true;
+    // Browsers fix the wording of their own prompt. If the user stays, say
+    // which files still need saving.
+    clearTimeout(stayTimer);
+    stayTimer = setTimeout(() => {
+      const names = tabs.filter(dirty).map((tab) => tab.title);
+      notify(
+        names.length
+          ? `Not saved yet: ${names.join(", ")}. Choose Save PDF to keep your changes.`
+          : "Finish what you're typing, then choose Save PDF to keep it.",
+      );
+    }, 300);
   }
 });
 // Browser chrome can only use beforeunload. Handle cancellable keyboard shortcuts here.
@@ -641,6 +654,7 @@ function syncThumbnails() {
       if (old?.page === page) return;
       const button = document.createElement("button");
       button.className = "thumb";
+      makeSortable(button, i);
       button.page = page;
       const label = document.createElement("span");
       label.textContent = `Page ${i + 1}`;
@@ -660,11 +674,86 @@ function syncThumbnails() {
     });
     shownList = list;
   }
+  $("resetOrder").hidden = !orderChanged();
   thumbs.querySelector("[aria-current]")?.removeAttribute("aria-current");
   const current = thumbs.children[at];
   current.setAttribute("aria-current", "page");
   current.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
+let dragged = null;
+function makeSortable(button, index) {
+  button.draggable = true;
+  button.ondragstart = (e) => {
+    if (active.readOnly) return e.preventDefault();
+    $("inlineText")?.blur();
+    dragged = index;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", `Page ${index + 1}`);
+    button.classList.add("dragging");
+  };
+  const after = (e) => {
+    const box = button.getBoundingClientRect();
+    return e.clientY > box.top + box.height / 2;
+  };
+  button.ondragover = (e) => {
+    if (dragged === null) return;
+    e.preventDefault();
+    button.classList.toggle("dropAfter", after(e));
+    button.classList.toggle("dropBefore", !after(e));
+  };
+  button.ondragleave = () => button.classList.remove("dropBefore", "dropAfter");
+  button.ondrop = (e) => {
+    if (dragged === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    button.classList.remove("dropBefore", "dropAfter");
+    let to = index + (after(e) ? 1 : 0);
+    if (dragged < to) to--;
+    reorder(dragged, to);
+    dragged = null;
+  };
+  button.ondragend = () => {
+    dragged = null;
+    button.classList.remove("dragging");
+  };
+}
+function reorder(from, to) {
+  if (from === to) return;
+  // Remember the order from before the first drag, for "Reset order".
+  if (!orderChanged()) active.originalOrder = list.map((p) => p.uid);
+  const next = list.slice(),
+    shown = list[at];
+  next.splice(to, 0, ...next.splice(from, 1));
+  change(next, next.indexOf(shown));
+  notify(
+    `Page ${from + 1} moved to position ${to + 1}. Reset order undoes it.`,
+  );
+}
+// The current pages, arranged as before the first drag. Pages added since then
+// stay after the page they follow now.
+function originalArrangement() {
+  const rank = new Map(active.originalOrder.map((uid, i) => [uid, i]));
+  let last = -1;
+  return list
+    .map((page, i) => {
+      if (rank.has(page.uid)) last = rank.get(page.uid);
+      return { page, key: last, i };
+    })
+    .sort((a, b) => a.key - b.key || a.i - b.i)
+    .map((entry) => entry.page);
+}
+function orderChanged() {
+  return (
+    !!active?.originalOrder &&
+    originalArrangement().some((page, i) => page !== list[i])
+  );
+}
+$("resetOrder").onclick = () => {
+  const next = originalArrangement(),
+    shown = list[at];
+  change(next, next.indexOf(shown));
+  notify("Pages are back in their earlier order.");
+};
 $("togglePages").onclick = () => {
   showPages = !showPages;
   render();

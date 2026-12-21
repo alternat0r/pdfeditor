@@ -1979,3 +1979,19 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
     break-after: auto;
   }
 }
+/* Page thumbnails can be dragged into a new order. */
+#resetOrder {
+  flex: none;
+  margin: 0 8px 8px;
+  border-color: var(--edge);
+  font-size: 13px;
+}
+#thumbs .thumb.dragging {
+  opacity: 0.4;
+}
+#thumbs .thumb.dropBefore {
+  box-shadow: 0 -4px 0 var(--accent);
+}
+#thumbs .thumb.dropAfter {
+  box-shadow: 0 4px 0 var(--accent);
+}

@@ -48,6 +48,8 @@ try {
   await Promise.all([p.waitForEvent("dialog"), cdp.send("Page.reload")]);
   assert.deepEqual(warnings, ["beforeunload"]);
   assert.equal(await p.locator(".doc-tab").count(), 2);
+  await p.waitForSelector("#toast:not([hidden])");
+  assert.match(await p.innerText("#toast"), /Not saved yet: .*one\.pdf/);
   await p.keyboard.press("Control+Shift+r");
   await Promise.all([p.waitForEvent("load"), p.click("#refreshNow")]);
   await p.waitForSelector("#welcome");

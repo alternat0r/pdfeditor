@@ -23,15 +23,34 @@
   </script>
 
   <!--theme-->
-  <dialog id="passwordDialog" aria-labelledby="passwordTitle" aria-describedby="passwordFile passwordError">
+  <dialog
+    id="passwordDialog"
+    aria-labelledby="passwordTitle"
+    aria-describedby="passwordFile passwordError"
+  >
     <form id="passwordForm" autocomplete="off">
       <h2 id="passwordTitle">Open protected PDF</h2>
       <b id="passwordFile"></b>
       <label for="pdfPassword">PDF password</label>
-      <input id="pdfPassword" type="password" autocomplete="off" required autofocus autocapitalize="none" spellcheck="false" enterkeyhint="go">
+      <input
+        id="pdfPassword"
+        type="password"
+        autocomplete="off"
+        required
+        autofocus
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
       <div id="passwordError" role="alert"></div>
-      <small>Your password stays in this tab. Protected copies use the same password. Restricted PDFs open in view-only mode.</small>
-      <footer><button type="button" id="passwordCancel">Cancel</button><button id="passwordOpen" type="submit">Open PDF</button></footer>
+      <small
+        >Your password stays in this tab. Protected copies use the same
+        password. Restricted PDFs open in view-only mode.</small
+      >
+      <footer>
+        <button type="button" id="passwordCancel">Cancel</button
+        ><button id="passwordOpen" type="submit">Open PDF</button>
+      </footer>
     </form>
   </dialog>
   <dialog
@@ -237,7 +256,8 @@
           /></label>
           <small
             >Send the password separately. The recipient needs an AES-compatible
-            ZIP app such as 7-Zip. The ZIP password is separate from any PDF password.</small
+            ZIP app such as 7-Zip. The ZIP password is separate from any PDF
+            password.</small
           >
         </div>
         <small

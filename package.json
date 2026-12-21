@@ -9,8 +9,10 @@
     "playwright-core": "^1.66.1"
   },
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node test.mjs && node test-render.mjs && node test-forms.mjs && node test-links.mjs && node test-share.mjs && node test-refresh.mjs && node test-install.mjs && node test-password.mjs && node test-menu.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node tests/run.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "prettier": "^3.10.3"

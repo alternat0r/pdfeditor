@@ -1,0 +1,11 @@
+# pdfeditor documentation
+
+- [Getting started](getting-started.md): open, save, menus, tabs, recent and protected files
+- [Edit and annotate](editing.md): text, signatures, highlights, shapes, notes, find and replace
+- [Pages and view](pages-and-view.md): merge files, reorder and rotate pages, zoom, dark mode
+- [Forms and links](forms-and-links.md): fill and create forms, add clickable links
+- [Share and protect](sharing-and-security.md): PDF, ZIP, passwords and limits
+- [Install and use offline](install-and-offline.md)
+- [Development](development.md): build, test and publish
+
+![The editor](images/editor.png)

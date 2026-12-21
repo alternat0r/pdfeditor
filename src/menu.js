@@ -40,7 +40,9 @@ import {
   RotateCw,
   Trash2,
   Info,
+  BookOpen,
 } from "lucide";
+const docs = "https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md";
 const $ = (id) => document.getElementById(id);
 const svg = (icon) => createElement(icon, { "aria-hidden": "true" });
 // Items press the existing controls, so both always behave the same way.
@@ -116,7 +118,14 @@ const menus = [
       ["Delete page", Trash2, "#remove", "edit"],
     ],
   ],
-  ["Help", CircleHelp, [["About pdfeditor", Info, "#about"]]],
+  [
+    "Help",
+    CircleHelp,
+    [
+      ["Documentation", BookOpen, "#docs"],
+      ["About pdfeditor", Info, "#about"],
+    ],
+  ],
 ];
 
 const bar = document.createElement("div");
@@ -128,7 +137,7 @@ const titles = [];
 function available(selector, need) {
   const editor = $("editor"),
     target = document.querySelector(selector);
-  if (selector === "#about") return true;
+  if (selector === "#about" || selector === "#docs") return true;
   if (!target || target.disabled) return false;
   if (need && editor.hidden) return false;
   if (need === "edit" && editor.classList.contains("readOnly")) return false;
@@ -137,6 +146,7 @@ function available(selector, need) {
 }
 function run(selector) {
   if (selector === "#about") return $("aboutDialog").showModal();
+  if (selector === "#docs") return window.open(docs, "_blank", "noopener");
   // Tools need the single page, so leave the 5-page view first.
   if (
     $("editor").classList.contains("overview") &&

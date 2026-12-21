@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 const result = await build({
-  entryPoints: ["app.js"],
+  entryPoints: ["src/app.js"],
   bundle: true,
   loader: { ".wasm": "binary" },
   minify: true,
@@ -12,10 +12,10 @@ const result = await build({
 });
 const html =
   fs
-    .readFileSync("shell.html", "utf8")
+    .readFileSync("src/shell.html", "utf8")
     .replace(
       "<!--theme-->",
-      () => `<style>${fs.readFileSync("style.css", "utf8")}</style>`,
+      () => `<style>${fs.readFileSync("src/style.css", "utf8")}</style>`,
     ) +
   "<script>" +
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") +
@@ -43,8 +43,8 @@ const assets = [
 ];
 const hash = createHash("sha256").update(html);
 for (const file of assets) {
-  fs.copyFileSync(file, "dist/" + file);
-  hash.update(fs.readFileSync(file));
+  fs.copyFileSync("public/" + file, "dist/" + file);
+  hash.update(fs.readFileSync("public/" + file));
 }
 const key = "pdfeditor-" + hash.digest("hex").slice(0, 12);
 fs.writeFileSync(

@@ -49,7 +49,11 @@ try {
   ]);
   await merge.setFiles([
     { name: "a.png", mimeType: "image/png", buffer: await image("image/png") },
-    { name: "b.jpg", mimeType: "image/jpeg", buffer: await image("image/jpeg") },
+    {
+      name: "b.jpg",
+      mimeType: "image/jpeg",
+      buffer: await image("image/jpeg"),
+    },
     file,
   ]);
   await p.waitForSelector('#pages option[value="3"]', { state: "attached" });
@@ -72,6 +76,12 @@ try {
   await item("Insert", "Highlight").click();
   await p.waitForSelector("#sheet");
   await open("Help");
+  const [guide] = await Promise.all([
+    p.context().waitForEvent("page"),
+    item("Help", "Documentation").click(),
+  ]);
+  await guide.close();
+  await open("Help");
   await item("Help", "About").click();
   await p.waitForSelector("#aboutDialog[open]");
   await p.click("#closeAbout");
@@ -85,7 +95,6 @@ try {
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
   await open("Help");
   assert(await item("Help", "About").isVisible());
-  await p.screenshot({ path: process.argv[2] ?? "dist-preview.png" });
   await p.setViewportSize({ width: 1280, height: 800 });
   await open("File");
   await p.waitForSelector("#menuFile:popover-open");
@@ -93,7 +102,6 @@ try {
   await p.waitForSelector("#menuEdit:popover-open");
   await open("File");
   await p.waitForSelector("#menuFile:popover-open");
-  await p.screenshot({ path: process.argv[3] ?? "dist-preview.png" });
   assert.deepEqual(errors, []);
   console.log("Menu bar actions and PDF/image merge passed");
 } finally {

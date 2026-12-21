@@ -67,7 +67,9 @@ const el = (s) => document.querySelector(s);
 const svg = (icon) => createElement(icon, { "aria-hidden": "true" });
 for (const [selector, icon] of Object.entries({
   strong: FilePenLine,
-  '#passwordCancel':X,'#passwordOpen':FolderOpen,'label[for=pdfPassword]':LockKeyhole,
+  "#passwordCancel": X,
+  "#passwordOpen": FolderOpen,
+  "label[for=pdfPassword]": LockKeyhole,
   "#install": MonitorDown,
   "#installApp": MonitorDown,
   "#shortcut": Download,

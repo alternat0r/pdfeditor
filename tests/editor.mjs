@@ -1,8 +1,11 @@
 import { chromium } from "playwright-core";
 import { PDFDocument } from "pdf-lib";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
+const preview = path.join(os.tmpdir(), "pdfeditor-preview.png");
 assert(fs.existsSync("dist/index.html"), "missing portable editor");
 const b = await chromium.launch({ channel: "chrome" });
 try {
@@ -181,9 +184,9 @@ try {
       document.querySelector("#sheet")?.width >
       document.querySelector("#sheet")?.height,
   );
-  await p.locator("#sheet").screenshot({ path: "dist-preview.png" });
+  await p.locator("#sheet").screenshot({ path: preview });
   for (const tool of ["Pen", "Highlight", "Image"]) {
-    if (tool === "Image") await p.setInputFiles("#image", "dist-preview.png");
+    if (tool === "Image") await p.setInputFiles("#image", preview);
     else await p.click(`[data-mode=${tool}]`);
     if (tool === "Image")
       await p.waitForSelector("text=Drag a box to place your image");

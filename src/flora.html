@@ -1,0 +1,94 @@
+<!-- Welcome screen decoration: bunga raya, awan larat scrolls and a pucuk rebung band. -->
+<div id="flora" aria-hidden="true">
+  <svg class="spray top" viewBox="0 -16 400 400" focusable="false">
+    <defs>
+      <path
+        id="petal"
+        d="M0 0C-16-18-46-52-34-78c8-17 24-8 34-15 10 7 26-2 34 15C46-52 16-18 0 0Z"
+      />
+      <g id="bungaRaya">
+        <g class="fl-petals">
+          <use href="#petal" />
+          <use href="#petal" transform="rotate(72)" />
+          <use href="#petal" transform="rotate(144)" />
+          <use href="#petal" transform="rotate(216)" />
+          <use href="#petal" transform="rotate(288)" />
+        </g>
+        <g class="fl-veins">
+          <path id="vein" d="M0-12Q-4-40-12-62M0-14V-70M0-12Q4-40 12-62" />
+          <use href="#vein" transform="rotate(72)" />
+          <use href="#vein" transform="rotate(144)" />
+          <use href="#vein" transform="rotate(216)" />
+          <use href="#vein" transform="rotate(288)" />
+        </g>
+        <circle class="fl-heart" r="13" />
+        <path class="fl-stamen" d="M0 0Q22-22 52-58" />
+        <g class="fl-pollen">
+          <circle cx="52" cy="-58" r="6" />
+          <circle cx="42" cy="-60" r="3.5" />
+          <circle cx="56" cy="-46" r="3.5" />
+          <circle cx="36" cy="-49" r="3" />
+          <circle cx="46" cy="-39" r="3" />
+        </g>
+      </g>
+      <g id="daun">
+        <path class="fl-leaf" d="M0 0C20-38 70-44 112-8 72 30 24 30 0 0Z" />
+        <path
+          class="fl-midrib"
+          d="M4 0Q56-8 102-8M30-3l18-18M30-3l18 17M58-6l18-17M58-6l18 16"
+        />
+      </g>
+      <g id="melati">
+        <g class="fl-petals">
+          <ellipse id="bud" cy="-11" rx="5" ry="11" />
+          <use href="#bud" transform="rotate(60)" />
+          <use href="#bud" transform="rotate(120)" />
+          <use href="#bud" transform="rotate(180)" />
+          <use href="#bud" transform="rotate(240)" />
+          <use href="#bud" transform="rotate(300)" />
+        </g>
+        <circle class="fl-pollen" r="4.5" />
+      </g>
+    </defs>
+    <g id="spraySource">
+      <g class="fl-vine">
+        <path d="M0 96C60 100 96 70 148 78s76 52 46 74-66-6-48-30 40-6 30 8" />
+        <path
+          d="M96 0C92 70 130 92 128 148s-30 104 6 128 62-14 44-32-38 0-24 14"
+        />
+        <path d="M150 80c34-36 82-46 118-24s20 58-8 52-12-34 6-24" />
+        <path d="M126 170c-40 10-74 46-70 90s48 50 52 22-28-30-28-8" />
+        <path d="M268 56c28-6 54 2 72 22M58 262c-20 24-24 52-12 78" />
+      </g>
+      <use href="#daun" transform="translate(150 96) rotate(16)" />
+      <use href="#daun" transform="translate(96 148) rotate(104) scale(.95)" />
+      <use href="#daun" transform="translate(196 34) rotate(-18) scale(.62)" />
+      <use href="#daun" transform="translate(44 196) rotate(128) scale(.6)" />
+      <use href="#bungaRaya" transform="translate(78 82) scale(1.05)" />
+      <use href="#melati" transform="translate(268 108) scale(1.1)" />
+      <use href="#melati" transform="translate(342 80) scale(.8)" />
+      <use href="#melati" transform="translate(108 270)" />
+      <use href="#melati" transform="translate(46 342) scale(.75)" />
+    </g>
+  </svg>
+  <svg class="spray bottom" viewBox="0 -16 400 400" focusable="false">
+    <use href="#spraySource" />
+  </svg>
+  <svg class="band" width="100%" height="34" focusable="false">
+    <defs>
+      <pattern
+        id="pucukRebung"
+        width="36"
+        height="34"
+        patternUnits="userSpaceOnUse"
+      >
+        <path class="fl-shoot" d="M2 30 18 4l16 26Z" />
+        <path class="fl-inner" d="M9 27 18 12l9 15ZM18 18l4 8h-8Z" />
+        <circle class="fl-dot" cx="0" cy="12" r="2.5" />
+        <circle class="fl-dot" cx="36" cy="12" r="2.5" />
+        <path class="fl-rule" d="M0 32.5h36" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="34" fill="url(#pucukRebung)" />
+  </svg>
+</div>

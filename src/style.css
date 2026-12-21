@@ -1995,3 +1995,113 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
 #thumbs .thumb.dropAfter {
   box-shadow: 0 4px 0 var(--accent);
 }
+#welcome {
+  position: relative;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  box-shadow: 0 10px 40px var(--shadow);
+  margin-bottom: 70px;
+}
+#flora {
+  --petal: #e4566b;
+  --heart: #9f1f3f;
+  --pollen: #e8a91c;
+  --leaf: #2f9477;
+  --gold: #b98a22;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+#flora svg {
+  position: absolute;
+  stroke-width: 0;
+}
+#flora .spray {
+  width: clamp(190px, 34vw, 460px);
+  height: auto;
+  aspect-ratio: 1;
+  opacity: 0.55;
+}
+#flora .top {
+  top: var(--header, 96px);
+  left: 0;
+}
+#flora .bottom {
+  right: 0;
+  bottom: 30px;
+  transform: rotate(180deg);
+}
+#flora .band {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 34px;
+  opacity: 0.6;
+}
+.fl-petals {
+  fill: var(--petal);
+}
+.fl-veins,
+.fl-midrib {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.fl-heart {
+  fill: var(--heart);
+}
+.fl-stamen {
+  fill: none;
+  stroke: var(--pollen);
+  stroke-width: 5px;
+  stroke-linecap: round;
+}
+.fl-pollen {
+  fill: var(--pollen);
+}
+.fl-leaf {
+  fill: var(--leaf);
+}
+.fl-vine {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.fl-shoot {
+  fill: var(--accent);
+}
+.fl-inner {
+  fill: var(--gold);
+  fill-rule: evenodd;
+}
+.fl-dot {
+  fill: var(--gold);
+}
+.fl-rule {
+  stroke: var(--gold);
+  stroke-width: 3px;
+}
+:root[data-theme="dark"] #flora .spray,
+:root[data-theme="dark"] #flora .band {
+  opacity: 0.35;
+}
+@media (max-width: 650px) {
+  #flora .top {
+    top: var(--header, 108px);
+  }
+  #flora .spray {
+    opacity: 0.45;
+  }
+}
+@media print {
+  #flora {
+    display: none;
+  }
+}

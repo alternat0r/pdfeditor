@@ -27,7 +27,8 @@ const html =
     .replace(
       "<!--theme-->",
       () => `<style>${fs.readFileSync("src/style.css", "utf8")}</style>`,
-    ) +
+    )
+    .replace("<!--flora-->", () => fs.readFileSync("src/flora.html", "utf8")) +
   "<script>" +
   result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") +
   "</script>" +

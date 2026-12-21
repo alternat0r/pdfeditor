@@ -1541,7 +1541,15 @@ body:has(#pan.active) #sheet {
     flex-basis: 100%;
     justify-content: center;
   }
-  body #editor:not(.overview) :is(#append, #left, #right, #rotate, #remove, #split, #undo, #redo, #insert, #editingTools [data-mode="Text"], #editingTools [data-mode="Edit"], #editingTools [data-mode="Pen"], #editingTools [data-mode="Highlight"]) {
+  body #editor:not(.overview) :is(#append, #left, #right, #rotate, #remove, #split, #insert, #editingTools [data-mode="Text"], #editingTools [data-mode="Edit"], #editingTools [data-mode="Pen"], #editingTools [data-mode="Highlight"]) {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+}
+/* Undo and redo keep their icons until there is room, so the row never wraps. */
+@media (min-width: 1440px) and (pointer: fine) {
+  body #editor:not(.overview) :is(#undo, #redo) {
     font-size: 13px;
     gap: 6px;
     padding-inline: 8px;

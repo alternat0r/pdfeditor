@@ -22,6 +22,7 @@ import { setupFind } from "./find.js";
 import { setupLibrary } from "./library.js";
 import { createElement, FileText, Move, X, Trash2 } from "lucide";
 import { setupRecent } from "./recent.js";
+import { setupUpdate } from "./update.js";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
@@ -29,7 +30,7 @@ globalThis.pdfjsWorker = { WorkerMessageHandler };
 const $ = (id) => document.getElementById(id),
   canvas = () => document.createElement("canvas");
 if (location.protocol === "file:") $("offline").hidden = true;
-else navigator.serviceWorker?.register("./sw.js").catch(console.warn);
+
 let list = [],
   at = 0,
   version = 0,
@@ -195,35 +196,42 @@ window.addEventListener(
       return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.repeat || refreshDialog.open) return;
-    const unsaved = tabs.filter(
-      (tab) => dirty(tab) || (tab === active && hasDraft()),
-    );
-    $("refreshMessage").textContent = unsaved.length
-      ? "Refreshing closes all open PDFs. You’ll lose unsaved changes in:"
-      : "Refreshing will close all open PDFs. Your original files won’t change.";
-    $("refreshList").replaceChildren(
-      ...unsaved.map((tab) => {
-        const item = document.createElement("li");
-        item.textContent = tab.title;
-        return item;
-      }),
-    );
-
-    refreshDialog.showModal();
-    $("stay").focus();
+    if (e.repeat) return;
+    askRefresh();
   },
   true,
 );
+function askRefresh() {
+  if (refreshDialog.open) return;
+  const unsaved = tabs.filter(
+    (tab) => dirty(tab) || (tab === active && hasDraft()),
+  );
+  $("refreshMessage").textContent = unsaved.length
+    ? "Refreshing closes all open PDFs. You’ll lose unsaved changes in:"
+    : "Refreshing will close all open PDFs. Your original files won’t change.";
+  $("refreshList").replaceChildren(
+    ...unsaved.map((tab) => {
+      const item = document.createElement("li");
+      item.textContent = tab.title;
+      return item;
+    }),
+  );
+
+  refreshDialog.showModal();
+  $("stay").focus();
+}
+// Nothing open means nothing to lose, so an update can reload straight away.
+setupUpdate(() => (tabs.length ? askRefresh() : reloadNow()));
 $("stay").onclick = () => refreshDialog.close();
-$("refreshNow").onclick = () => {
+$("refreshNow").onclick = reloadNow;
+function reloadNow() {
   approvedReload = true;
   location.reload();
   setTimeout(() => {
     approvedReload = false;
     if (refreshDialog.open) refreshDialog.close();
   }, 1500);
-};
+}
 function change(next, index = at, refresh = render) {
   if (list.length) past.push(state());
   future.length = 0;

@@ -33,6 +33,8 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 | ![Editing existing text](docs/images/edit-text.png) | ![Highlight and signature](docs/images/annotate.png) |
 | **Five pages at a time**                            | **Dark mode**                                        |
 | ![Five-page view](docs/images/five-pages.png)       | ![Dark mode](docs/images/dark-mode.png)              |
+| **Start page**                                      | **Merge, extract and split**                         |
+| ![Start page](docs/images/home.png)                 | ![Splitting a PDF](docs/images/split.png)            |
 
 ## Get started
 

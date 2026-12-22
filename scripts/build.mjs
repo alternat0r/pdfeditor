@@ -67,5 +67,6 @@ fs.writeFileSync(
 const assets=${JSON.stringify(assets)}.map(file=>new URL(file,home).href);
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll([home,...assets])));
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pdfeditor-')&&k!==key).map(k=>caches.delete(k)))));
+self.onmessage=e=>{if(e.data==='skip')self.skipWaiting()};
 self.onfetch=e=>{const url=e.request.url;if(e.request.method==='GET'&&[home,home+'index.html',...assets].includes(url))e.respondWith(fetch(e.request).catch(()=>caches.open(key).then(c=>c.match(assets.includes(url)?url:home))))}`,
 );

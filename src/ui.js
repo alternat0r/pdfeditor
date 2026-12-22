@@ -164,6 +164,8 @@ for (const [selector, icon] of Object.entries({
   "#fullscreen": Maximize,
   "#print": Printer,
   "#resetOrder": RotateCcw,
+  "#updateNow": RefreshCw,
+  "#updateLater": X,
   "#extract": FileOutput,
   "#splitFiles": Scissors,
   "#mergeFiles": Merge,

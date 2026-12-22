@@ -44,7 +44,7 @@ Pressing F5, Ctrl+R or Cmd+R shows the editor's own window, which lists the unsa
 
 Close the last document tab to return to **Documents**. Click a file name to reopen the original PDF. Unsaved changes aren't included.
 
-By default, this list disappears when you refresh or close the browser tab. On a private device, turn on **Keep recent PDFs on this device** to save up to five original PDFs in this browser profile. Anyone using the profile can open them. Use **Clear list** to remove the copies.
+By default, this list disappears when you refresh or close the browser tab. On a private device, turn on **Keep recent PDFs on this device** to save up to 20 original PDFs in this browser profile. Anyone using the profile can open them. Use **Clear list** to remove the copies.
 
 ## Work with several PDFs
 

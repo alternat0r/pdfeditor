@@ -19,3 +19,14 @@ On a phone or tablet, use the hand button to scroll without editing. Tap **Tools
 3. Open that file in Chrome whenever you want to edit a PDF offline.
 
 The whole editor fits in one file. You can copy it to another computer. To get a newer version, download the file again.
+
+## Updates
+
+When you use the web version or the installed app, pdfeditor checks for a newer version when you open it, when you return to the tab, and every 30 minutes. If one is ready, a bar appears at the top: **A new version of pdfeditor is available.**
+
+![The update bar above the toolbar](images/update.png)
+
+- Click **Refresh** to update. If PDFs are open, you're asked first, because refreshing closes them. Save any changes before you continue.
+- Click **Later** to hide the bar until you next open the page.
+
+The downloaded `pdfeditor.html` file never updates itself. Download it again from **File > Download offline app**.

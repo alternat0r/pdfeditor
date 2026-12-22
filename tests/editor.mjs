@@ -275,6 +275,28 @@ try {
   await home.reload();
   await home.waitForSelector("#remember:enabled");
   assert.equal(await home.locator(".reopen").count(), 0);
+  await home.check("#remember");
+  await home.setInputFiles(
+    "#files",
+    Array.from({ length: 22 }, (_, i) => ({
+      ...file,
+      name: `recent-${i + 1}.pdf`,
+    })),
+  );
+  await home.waitForSelector("#sheet");
+  assert.equal(await home.locator(".reopen").count(), 20);
+  assert.match(
+    await home.locator(".reopen").first().innerText(),
+    /recent-22\.pdf/,
+  );
+  await home.waitForSelector("#historyInfo:not([data-saving])", {
+    state: "attached",
+  });
+  await home.reload();
+  await home.waitForSelector("#remember:enabled");
+  assert.equal(await home.locator(".reopen").count(), 20);
+  await home.click("#clearRecent");
+  await home.waitForSelector("#historyInfo:not([data-saving])");
   console.log("Offline signature and image reuse passed");
   const direct = await offline.newPage();
   direct.setDefaultTimeout(6000);

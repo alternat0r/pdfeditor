@@ -2254,3 +2254,32 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
 .slogan small {
   font-size: clamp(13px, 2.4vw, 16px);
 }
+#updateBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  background: var(--accent);
+  color: var(--on);
+  font-size: 14px;
+  font-weight: 600;
+}
+#updateBar button {
+  min-height: 32px;
+  padding: 3px 10px;
+  background: var(--on);
+  color: var(--accent);
+  border-color: var(--on);
+}
+#updateBar #updateLater {
+  background: transparent;
+  color: var(--on);
+  border-color: color-mix(in srgb, var(--on) 60%, transparent);
+}
+@media (pointer: coarse) {
+  #updateBar button {
+    min-height: 44px;
+  }
+}

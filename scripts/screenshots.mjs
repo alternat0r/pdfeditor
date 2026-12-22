@@ -175,6 +175,28 @@ try {
   await shot(p, "watermark");
   await p.click("#cancelWatermark");
 
+  await p.click('#menubar > button:has-text("Page")');
+  await p.locator("#menuPage button", { hasText: "Split PDF" }).click();
+  await p.selectOption("#splitMode", "ranges");
+  await p.fill("#splitRanges", "1-2, 3-4, 5-6");
+  await shot(p, "split");
+  await p.click("#cancelPageTool");
+
+  await p.click('#menubar > button:has-text("File")');
+  await p.locator("#menuFile button", { hasText: "Merge several" }).click();
+  await p.setInputFiles("#mergeInput", [
+    { ...file, name: "contract.pdf" },
+    { ...file, name: "appendix.pdf" },
+  ]);
+  await p.waitForSelector("#mergeList li:nth-child(3)");
+  await shot(p, "merge");
+  await p.click("#cancelMerge");
+
+  // The alert as it appears when a newer version has been downloaded.
+  await p.evaluate(() => (document.getElementById("updateBar").hidden = false));
+  await shot(p, "update");
+  await p.evaluate(() => (document.getElementById("updateBar").hidden = true));
+
   await p.click("#theme");
   await shot(p, "dark-mode");
   await p.click("#theme");

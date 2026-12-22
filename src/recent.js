@@ -1,5 +1,6 @@
 import { createElement, FileText, X, LockKeyhole } from "lucide";
 const $ = (id) => document.getElementById(id);
+const MAX_RECENT = 20;
 export function setupRecent(open) {
   const list = $("historyList"),
     toggle = $("remember"),
@@ -74,7 +75,7 @@ export function setupRecent(open) {
       if (pending === queue) delete info.dataset.saving;
     });
     info.textContent = toggle.checked
-      ? "Up to five original PDFs are stored in this browser profile. Turn off to clear saved copies."
+      ? "Up to 20 original PDFs are stored in this browser profile. Turn off to clear saved copies."
       : "Off. Recent files are kept only until you close or refresh this tab.";
   }
   toggle.onchange = () => {
@@ -98,9 +99,9 @@ export function setupRecent(open) {
         toggle.disabled = false;
         if (read.result) {
           toggle.checked = true;
-          files = [...files, ...read.result].slice(0, 5);
+          files = [...files, ...read.result].slice(0, MAX_RECENT);
           info.textContent =
-            "Up to five original PDFs are stored in this browser profile. Turn off to clear saved copies.";
+            "Up to 20 original PDFs are stored in this browser profile. Turn off to clear saved copies.";
         }
         render();
       };
@@ -118,7 +119,7 @@ export function setupRecent(open) {
             f.size !== file.size ||
             f.lastModified !== file.lastModified,
         ),
-      ].slice(0, 5);
+      ].slice(0, MAX_RECENT);
     save();
   };
 }

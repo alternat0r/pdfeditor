@@ -27,6 +27,8 @@ Use this to combine files without changing any of them.
 
 Password-protected PDFs can't be merged. Open them in their own tab first.
 
+![The merge dialog with three files in order](images/merge.png)
+
 ## Extract pages
 
 1. Choose **Page > Extract pages**.
@@ -42,6 +44,8 @@ The original document isn't changed. Edits you made to those pages come with the
 3. Click **Split**. You get a ZIP file with one PDF per part, named like `report-pages-1-3.pdf`. A single part downloads as a plain PDF.
 
 A split can make up to 500 files.
+
+![The split dialog set to page ranges](images/split.png)
 
 ## Find a page
 

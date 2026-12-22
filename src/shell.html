@@ -230,6 +230,26 @@
   </dialog>
   <div id="toast" role="status" hidden></div>
   <dialog
+    id="shareAppDialog"
+    class="toolDialog"
+    aria-labelledby="shareAppTitle"
+  >
+    <div>
+      <h2 id="shareAppTitle">Share pdfeditor</h2>
+      <p>Know someone who edits PDFs? Send them this link.</p>
+      <div id="shareAppRow">
+        <input id="shareAppLink" readonly aria-label="Link to pdfeditor" />
+        <button id="copyAppLink">Copy link</button>
+      </div>
+      <div id="shareAppLinks">
+        <a id="shareAppEmail">Email</a>
+        <a id="shareAppWhatsApp" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="shareAppTelegram" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <footer><button id="closeShareApp">Done</button></footer>
+    </div>
+  </dialog>
+  <dialog
     id="pageToolDialog"
     class="toolDialog"
     aria-labelledby="pageToolTitle"
@@ -367,6 +387,7 @@
         >Edit PDFs right in your browser. Your files never leave your
         device.</small
       >
+      <button id="shareApp">Like it? Share pdfeditor</button>
     </div>
     <div class="homeHeading">
       <h1>Documents</h1>

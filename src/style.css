@@ -2283,3 +2283,45 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
     min-height: 44px;
   }
 }
+#shareApp {
+  margin-top: 6px;
+  color: #e4566b;
+  border: 1px solid color-mix(in srgb, #e4566b 45%, var(--edge));
+  background: color-mix(in srgb, #e4566b 8%, var(--paper));
+  border-radius: 999px;
+  padding-inline: 16px;
+}
+#shareApp:hover {
+  background: color-mix(in srgb, #e4566b 16%, var(--paper));
+  color: #e4566b;
+}
+:root[data-theme="dark"] #shareApp {
+  color: #ff8fa0;
+}
+#shareAppDialog > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#shareAppRow {
+  display: flex;
+  gap: 6px;
+}
+#shareAppRow input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+#shareAppLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#shareAppLinks a {
+  flex: 1 1 100px;
+}
+#copyAppLink,
+#closeShareApp {
+  background: var(--accent);
+  color: var(--on);
+}

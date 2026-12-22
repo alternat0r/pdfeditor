@@ -11,5 +11,6 @@ for (const name of [
   "menu",
   "pages",
   "update",
+  "promote",
 ])
   await import(`./${name}.mjs`);

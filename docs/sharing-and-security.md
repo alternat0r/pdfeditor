@@ -22,3 +22,7 @@ The editor prepares files locally. It does not create a public link or send a fi
 ## Privacy
 
 Your files are processed in your browser and aren't uploaded. The browser keeps recent files, signatures and images only if you choose to save them.
+
+## Tell others about pdfeditor
+
+On the start page, click **Like it? Share pdfeditor**. On a phone this opens the share sheet of your device. On a computer a dialog offers **Copy link** and shortcuts for email, WhatsApp and Telegram. It only shares the address of the website. No file or document information is sent.

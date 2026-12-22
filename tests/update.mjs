@@ -93,6 +93,10 @@ try {
   await p.waitForSelector("#updateBar:not([hidden])");
   await Promise.all([p.waitForEvent("load"), p.click("#updateNow")]);
   await p.waitForFunction(() => navigator.serviceWorker.controller);
+  // The new version has taken over, so nothing is left waiting.
+  await p.waitForFunction(
+    async () => !(await navigator.serviceWorker.getRegistration()).waiting,
+  );
   assert.equal(await p.evaluate(() => window.beforeReload), undefined);
   assert(await p.locator("#updateBar").isHidden());
   assert.deepEqual(errors, []);

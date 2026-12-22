@@ -23,6 +23,7 @@ import { setupLibrary } from "./library.js";
 import { createElement, FileText, Move, X, Trash2 } from "lucide";
 import { setupRecent } from "./recent.js";
 import { setupUpdate } from "./update.js";
+import { setupShareApp } from "./share-app.js";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
@@ -1371,6 +1372,7 @@ setupTools({
     );
   },
 });
+setupShareApp();
 setupPageTools({
   current: () => active,
   exportPdf,

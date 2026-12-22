@@ -24,7 +24,7 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 - Fill and create forms, and add clickable links
 - Open password-protected PDFs, and share as a PDF or encrypted ZIP
 - Add text or image watermarks, and print
-- Work offline with a single downloadable file
+- Work offline with a single downloadable file, and share the link with a friend from the start page
 
 ## Screenshots
 

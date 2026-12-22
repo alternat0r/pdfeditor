@@ -22,15 +22,15 @@ If you press F5, Ctrl+R or Cmd+R with a PDF open, the editor asks before refresh
 
 The menu bar lists the available actions. Items that don't apply right now are greyed out.
 
-| Menu       | What's in it                                                                       |
-| ---------- | ---------------------------------------------------------------------------------- |
-| **File**   | Open, merge, save, save this page, share, close, download the offline app, install |
-| **Edit**   | Undo, redo, find and replace, edit text, move, signatures and images               |
-| **View**   | Zoom, fit width, page thumbnails, 5-page view, light or dark mode                  |
-| **Insert** | Text, image, shapes, annotation, highlight, pen or signature, link, form fields    |
-| **Page**   | Blank page, move earlier or later, rotate, extract pages, split PDF, delete        |
-| **Tools**  | [Convert and password protect](convert-and-protect.md)                             |
-| **Help**   | This documentation and About                                                       |
+| Menu       | What's in it                                                                        |
+| ---------- | ----------------------------------------------------------------------------------- |
+| **File**   | Open, merge, save, save this page, share, print, backup and restore, close, install |
+| **Edit**   | Undo, redo, find and replace, edit text, move, signatures and images                |
+| **View**   | Zoom, fit width, page thumbnails, 5-page view, light or dark mode                   |
+| **Insert** | Text, image, shapes, annotation, highlight, pen or signature, link, form fields     |
+| **Page**   | Blank page, move earlier or later, rotate, extract pages, split PDF, delete         |
+| **Tools**  | [Convert and password protect](convert-and-protect.md)                              |
+| **Help**   | This documentation and About                                                        |
 
 The most used actions also have buttons in the toolbar below the menu bar. On a computer, a few page commands, such as **Find & replace**, **Insert blank page**, **Move earlier**, **Move later** and **Save this page**, are only in the menus.
 

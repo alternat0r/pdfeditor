@@ -24,6 +24,7 @@ import { createElement, FileText, Move, X, Trash2 } from "lucide";
 import { setupRecent } from "./recent.js";
 import { setupUpdate } from "./update.js";
 import { setupShareApp } from "./share-app.js";
+import { setupBackup } from "./backup.js";
 import { getDocument } from "pdfjs-dist";
 import { WorkerMessageHandler } from "pdfjs-dist/build/pdf.worker.mjs";
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
@@ -1373,6 +1374,15 @@ setupTools({
   },
 });
 setupShareApp();
+setupBackup({
+  recent: {
+    files: rememberFiles.files,
+    keeping: rememberFiles.keeping,
+    keep: rememberFiles.keep,
+    add: rememberFiles,
+  },
+  notify,
+});
 setupPageTools({
   current: () => active,
   exportPdf,

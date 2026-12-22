@@ -53,6 +53,7 @@ import {
   Merge,
   Scissors,
   FileOutput,
+  ArchiveRestore,
 } from "lucide";
 const docs = "https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md";
 const $ = (id) => document.getElementById(id);
@@ -73,6 +74,7 @@ const menus = [
       ["Share…", Share2, "#share", "edit"],
       ["Print… (Ctrl+P)", Printer, "#print", "edit"],
       null,
+      ["Backup and restore…", ArchiveRestore, "#backup"],
       ["Close PDF", X, ".doc-tab[aria-pressed=true] + .close-tab", "doc"],
       null,
       ["Download offline app", Download, "#offline"],

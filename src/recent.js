@@ -109,7 +109,7 @@ export function setupRecent(open) {
   } catch {
     unavailable();
   }
-  return (opened) => {
+  const remember = (opened) => {
     for (const file of opened)
       files = [
         file,
@@ -122,4 +122,13 @@ export function setupRecent(open) {
       ].slice(0, MAX_RECENT);
     save();
   };
+  // For backup and restore.
+  remember.files = () => files.slice();
+  remember.keeping = () => toggle.checked;
+  remember.keep = () => {
+    if (toggle.disabled || toggle.checked) return;
+    toggle.checked = true;
+    toggle.onchange();
+  };
+  return remember;
 }

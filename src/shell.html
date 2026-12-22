@@ -229,6 +229,120 @@
     </form>
   </dialog>
   <div id="toast" role="status" hidden></div>
+  <dialog id="backupDialog" class="toolDialog" aria-labelledby="backupTitle">
+    <div>
+      <h2 id="backupTitle">Backup and restore</h2>
+      <p>
+        Keep a copy of your settings and files. Automatic backups only run while
+        pdfeditor is open in a browser tab.
+      </p>
+      <fieldset>
+        <legend>What to back up</legend>
+        <label class="check"
+          ><input type="checkbox" id="backupSettings" />Settings (light or dark
+          mode, keep recent files)</label
+        >
+        <label class="check"
+          ><input type="checkbox" id="backupAssets" />Saved signatures and
+          images</label
+        >
+        <label class="check"
+          ><input type="checkbox" id="backupRecent" />Recent PDFs</label
+        >
+      </fieldset>
+      <fieldset>
+        <legend>Where to send it</legend>
+        <label class="check"
+          ><input type="checkbox" id="backupLocal" />A folder on this
+          computer</label
+        >
+        <div id="backupLocalFields" class="sub">
+          <div class="inline">
+            <button type="button" id="pickFolder">Choose folder</button>
+            <small id="folderName"></small>
+          </div>
+          <small id="folderUnsupported"
+            >This browser can't save into a folder. Backups will download as ZIP
+            files instead.</small
+          >
+          <label id="backupKeepField"
+            >Keep this many backups<select id="backupKeep">
+              <option value="3">3</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="0">All</option>
+            </select></label
+          >
+        </div>
+        <label class="check"
+          ><input type="checkbox" id="backupTelegram" />Telegram</label
+        >
+        <div id="backupTelegramFields" class="sub">
+          <label
+            >Bot token<input
+              id="backupToken"
+              type="password"
+              autocomplete="off"
+              placeholder="123456:ABC…"
+          /></label>
+          <label
+            >Chat ID<input
+              id="backupChat"
+              autocomplete="off"
+              placeholder="123456789"
+          /></label>
+          <div class="inline">
+            <button type="button" id="testTelegram">Send test message</button>
+          </div>
+          <small
+            >Create a bot with @BotFather, send it a message, then enter its
+            token and your chat ID. They are stored only in this browser. Files
+            over about 45 MB are not sent.</small
+          >
+          <small id="backupTelegramWarn"
+            >Telegram can read normal bot messages. Set a password below to
+            encrypt the backup first.</small
+          >
+        </div>
+      </fieldset>
+      <label
+        >Password (optional)<input
+          id="backupPassword"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Encrypts the backup"
+      /></label>
+      <fieldset>
+        <legend>Automatic backup</legend>
+        <label class="check"
+          ><input type="checkbox" id="backupAuto" />Back up automatically</label
+        >
+        <label id="backupSchedule"
+          >How often<select id="backupEvery">
+            <option value="15">Every 15 minutes</option>
+            <option value="60">Every hour</option>
+            <option value="360">Every 6 hours</option>
+            <option value="1440">Every day</option>
+          </select></label
+        >
+      </fieldset>
+      <p id="backupLast" class="last"></p>
+      <div id="backupStatus" role="status"></div>
+      <input
+        hidden
+        id="restoreInput"
+        type="file"
+        multiple
+        accept=".zip,application/zip"
+      />
+      <footer>
+        <button type="button" id="restoreBackup">Restore from file</button
+        ><button type="button" id="backupNow">Back up now</button
+        ><button type="button" id="closeBackup">Done</button>
+      </footer>
+    </div>
+  </dialog>
   <dialog
     id="shareAppDialog"
     class="toolDialog"
@@ -317,6 +431,7 @@
     </form>
   </dialog>
   <div hidden>
+    <button id="backup">Backup and restore</button>
     <button id="toWord" data-convert="docx">Convert to Word</button>
     <button id="toExcel" data-convert="xlsx">Convert to Excel</button>
     <button id="toJpg" data-convert="jpg">Convert to JPG</button>

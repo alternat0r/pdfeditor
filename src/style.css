@@ -2325,3 +2325,75 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
   background: var(--accent);
   color: var(--on);
 }
+#backupDialog {
+  width: min(540px, 94vw);
+}
+#backupDialog > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#backupDialog fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+#backupDialog legend {
+  padding-inline: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+#backupDialog label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+#backupDialog input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--accent);
+}
+#backupDialog .sub {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 4px 25px;
+}
+#backupDialog .inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#backupDialog small {
+  overflow-wrap: anywhere;
+}
+#backupLast {
+  white-space: pre-line;
+  font-size: 12px;
+  margin: 0;
+}
+#backupStatus {
+  min-height: 1.2em;
+  font-weight: 600;
+  color: var(--accent);
+}
+#backupNow {
+  background: var(--accent);
+  color: var(--on);
+}
+#backupDialog {
+  overflow: auto;
+}
+#backupDialog footer {
+  position: sticky;
+  bottom: -22px;
+  padding-block: 10px;
+  background: var(--paper);
+  border-top: 1px solid var(--edge);
+}

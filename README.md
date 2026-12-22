@@ -23,6 +23,7 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 - Convert to Word, Excel, JPG or text, and set a PDF password
 - Fill and create forms, and add clickable links
 - Open password-protected PDFs, and share as a PDF or encrypted ZIP
+- Back up settings and recent files automatically to a folder, Telegram or both
 - Add text or image watermarks, and print
 - Work offline with a single downloadable file, and share the link with a friend from the start page
 

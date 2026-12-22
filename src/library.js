@@ -21,6 +21,10 @@ function database(action, write = false) {
     };
   });
 }
+// Used by backup and restore.
+export const savedAssets = () => database((store) => store.getAll());
+export const addSavedAsset = (blob, kind) =>
+  database((store) => store.add({ blob, kind }), true);
 function signature(strokes, paint) {
   let x = Infinity,
     y = Infinity,

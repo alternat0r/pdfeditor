@@ -192,6 +192,19 @@ try {
   await shot(p, "merge");
   await p.click("#cancelMerge");
 
+  await p.click('#menubar > button:has-text("File")');
+  await p
+    .locator("#menuFile button", { hasText: "Backup and restore" })
+    .click();
+  await p.check("#backupTelegram");
+  await p.check("#backupAuto");
+  await p.fill("#backupChat", "123456789");
+  await p.evaluate(
+    () => (document.getElementById("backupDialog").scrollTop = 0),
+  );
+  await shot(p, "backup");
+  await p.click("#closeBackup");
+
   // The alert as it appears when a newer version has been downloaded.
   await p.evaluate(() => (document.getElementById("updateBar").hidden = false));
   await shot(p, "update");

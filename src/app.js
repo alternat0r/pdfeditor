@@ -1,6 +1,7 @@
 import "./ui.js";
 import "./menu.js";
 import { setupTools } from "./tools.js";
+import { setupPageTools } from "./page-tools.js";
 import { printPages } from "./print.js";
 import { paintWatermark, setupWatermark } from "./watermark.js";
 import { isImage, imageToPdf } from "./image-page.js";
@@ -416,6 +417,32 @@ $("image").onchange = async (e) => {
   }
   e.target.value = "";
 };
+// Reads one file into editor pages. Images become one page each.
+async function readFile(f, asImage) {
+  const opened = await openDocument(
+    asImage && isImage(f) ? await imageToPdf(f) : f,
+    loadView,
+  );
+  if (!opened) return null;
+  const { src, view, protect, readOnly } = opened,
+    pages = [];
+  for (let n = 0; n < view.numPages; n++) {
+    pages.push({
+      src,
+      view,
+      n,
+      angle: src
+        ? src.getPage(n).getRotation().angle
+        : (await view.getPage(n + 1)).rotate,
+      uid: Symbol(),
+      marks: [],
+      name: f.name,
+    });
+  }
+  if (!pages.length) throw Error();
+  if (src) readLinks(pages);
+  return { pages, protect, readOnly, file: f };
+}
 async function open(files, target) {
   if (busy || !files.length) return;
   if (target?.readOnly) return;
@@ -424,34 +451,14 @@ async function open(files, target) {
   try {
     const groups = [];
     for (const f of files) {
-      const added = [];
-      const opened = await openDocument(
-        target && isImage(f) ? await imageToPdf(f) : f,
-        loadView,
-      );
-      if (!opened) continue;
-      const { src, view, protect, readOnly } = opened;
-      if (target && (protect || readOnly)) {
+      const group = await readFile(f, !!target);
+      if (!group) continue;
+      if (target && (group.protect || group.readOnly)) {
         $("msg").textContent =
           "Open protected PDFs in their own tabs instead of appending them.";
         return;
       }
-      for (let n = 0; n < view.numPages; n++) {
-        added.push({
-          src,
-          view,
-          n,
-          angle: src
-            ? src.getPage(n).getRotation().angle
-            : (await view.getPage(n + 1)).rotate,
-          uid: Symbol(),
-          marks: [],
-          name: f.name,
-        });
-      }
-      if (!added.length) throw Error();
-      if (src) readLinks(added);
-      groups.push({ pages: added, protect, readOnly, file: f });
+      groups.push(group);
     }
     if (!groups.length) {
       $("msg").textContent = "";
@@ -477,6 +484,27 @@ async function open(files, target) {
   } finally {
     busy = false;
   }
+}
+// A new, unsaved document made of copies of pages (extract or merge).
+// Links between pages follow the copies, and the new tab starts as unsaved.
+function openCopies(pages, name) {
+  const ids = new Map(pages.map((p) => [p.uid, Symbol()])),
+    remap = (links) =>
+      links?.map((l) =>
+        l.kind === "page" ? { ...l, to: ids.get(l.to) ?? l.to } : { ...l },
+      );
+  const copies = pages.map((p) => ({
+    ...p,
+    uid: ids.get(p.uid),
+    name,
+    marks: p.marks.map((m) => ({ ...m })),
+    ...(p.links && { links: remap(p.links) }),
+    ...(p.importedLinks && { importedLinks: remap(p.importedLinks) }),
+  }));
+  const tab = newTab({ pages: copies, protect: null, readOnly: false });
+  tab.saved = null;
+  markChanges(tab);
+  activate(tab);
 }
 $("files").onchange = $("appendFiles").onchange = (e) => {
   open([...e.target.files], e.target.id === "appendFiles" ? active : null);
@@ -1334,6 +1362,13 @@ setupTools({
         : "Password removed. Save the PDF to make an unprotected copy.",
     );
   },
+});
+setupPageTools({
+  current: () => active,
+  exportPdf,
+  openTab: openCopies,
+  readFile: (f) => readFile(f, true),
+  notify,
 });
 setupWatermark({
   current: () => active,

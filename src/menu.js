@@ -50,6 +50,9 @@ import {
   Maximize,
   Printer,
   Stamp,
+  Merge,
+  Scissors,
+  FileOutput,
 } from "lucide";
 const docs = "https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md";
 const $ = (id) => document.getElementById(id);
@@ -63,6 +66,7 @@ const menus = [
     [
       ["Open PDF…", FolderOpen, "#files"],
       ["Merge PDF or image…", FilePlus2, "#appendFiles", "edit"],
+      ["Merge several files…", Merge, "#mergeFiles"],
       null,
       ["Save PDF", Save, "#save", "edit"],
       ["Save this page", FileDown, "#split", "edit"],
@@ -125,6 +129,9 @@ const menus = [
       ["Move earlier", ArrowLeft, "#left", "edit"],
       ["Move later", ArrowRight, "#right", "edit"],
       ["Rotate", RotateCw, "#rotate", "edit"],
+      null,
+      ["Extract pages…", FileOutput, "#extract", "edit"],
+      ["Split PDF…", Scissors, "#splitFiles", "edit"],
       null,
       ["Delete page", Trash2, "#remove", "edit"],
     ],

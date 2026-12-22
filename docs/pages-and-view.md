@@ -8,13 +8,40 @@ Drag a thumbnail in the left pane up or down and drop it where you want it. A li
 
 If you moved a page by accident, click **Reset order** above the thumbnails to return to the order from before you first dragged, or use **Undo** to reverse one step. Dragging needs a mouse or trackpad. On a phone, use **Page > Move earlier** or **Move later**.
 
-## Merge PDFs and images
+## Add files to the end of a PDF
 
 1. Open the PDF you want to add to.
 2. Choose **File > Merge PDF or image**, or click **Merge file**.
 3. Select one or more PDF, PNG or JPEG files. They're added at the end, and each image becomes one page.
 
 Use **Undo** to reverse the merge, or **Move earlier** to reposition a page. You can't merge in a password-protected PDF.
+
+## Merge several files into a new PDF
+
+Use this to combine files without changing any of them.
+
+1. Choose **File > Merge several files**. You can do this before opening anything.
+2. Click **Add PDFs or images**, then select the files. The document that's open now is listed first.
+3. Use the arrows to set the order, or ✕ to leave a file out.
+4. Click **Merge**. The result opens in a new tab called `merged.pdf`. Choose **Save PDF** to keep it.
+
+Password-protected PDFs can't be merged. Open them in their own tab first.
+
+## Extract pages
+
+1. Choose **Page > Extract pages**.
+2. Type the pages you want, such as `2-4, 7` or `5-` for page 5 to the end. Pages come out in the order you type them.
+3. Choose **Open in a new tab** or **Download as a PDF**, then click **Extract**.
+
+The original document isn't changed. Edits you made to those pages come with them.
+
+## Split a PDF into several files
+
+1. Choose **Page > Split PDF**.
+2. Pick how to split: every page into its own file, every few pages, or by page ranges such as `1-3, 4-6, 7`.
+3. Click **Split**. You get a ZIP file with one PDF per part, named like `report-pages-1-3.pdf`. A single part downloads as a plain PDF.
+
+A split can make up to 500 files.
 
 ## Find a page
 

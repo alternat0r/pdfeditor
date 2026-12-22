@@ -28,7 +28,7 @@ The menu bar lists the available actions. Items that don't apply right now are g
 | **Edit**   | Undo, redo, find and replace, edit text, move, signatures and images               |
 | **View**   | Zoom, fit width, page thumbnails, 5-page view, light or dark mode                  |
 | **Insert** | Text, image, shapes, annotation, highlight, pen or signature, link, form fields    |
-| **Page**   | Blank page, move earlier or later, rotate, delete                                  |
+| **Page**   | Blank page, move earlier or later, rotate, extract pages, split PDF, delete        |
 | **Tools**  | [Convert and password protect](convert-and-protect.md)                             |
 | **Help**   | This documentation and About                                                       |
 

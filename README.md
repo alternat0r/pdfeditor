@@ -19,7 +19,7 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 ## What you can do
 
 - Change existing text, or add text, notes, shapes, highlights and signatures
-- Merge PDF, PNG and JPEG files, and reorder, rotate or delete pages
+- Merge PDF, PNG and JPEG files, extract pages, split a PDF into several files, and reorder, rotate or delete pages
 - Convert to Word, Excel, JPG or text, and set a PDF password
 - Fill and create forms, and add clickable links
 - Open password-protected PDFs, and share as a PDF or encrypted ZIP

@@ -224,7 +224,77 @@
     </form>
   </dialog>
   <div id="toast" role="status" hidden></div>
+  <dialog
+    id="pageToolDialog"
+    class="toolDialog"
+    aria-labelledby="pageToolTitle"
+  >
+    <form id="pageToolForm" autocomplete="off">
+      <h2 id="pageToolTitle">Extract pages</h2>
+      <p id="pageToolInfo"></p>
+      <div class="toolFields" data-only="extract">
+        <label
+          >Pages to extract<input id="extractPages" placeholder="1-3, 5, 8-"
+        /></label>
+        <label
+          >Result<select id="extractOutput">
+            <option value="tab">Open in a new tab</option>
+            <option value="file">Download as a PDF</option>
+          </select></label
+        >
+      </div>
+      <div class="toolFields" data-only="split">
+        <label
+          >Split<select id="splitMode">
+            <option value="each">Every page into its own file</option>
+            <option value="every">Every few pages</option>
+            <option value="ranges">By page ranges</option>
+          </select></label
+        >
+        <label id="everyField"
+          >Pages per file<input id="splitEvery" type="number" min="1" value="2"
+        /></label>
+        <label id="rangesField"
+          >One file for each range<input
+            id="splitRanges"
+            placeholder="1-3, 4-6, 7"
+        /></label>
+        <small id="splitSummary" role="status"></small>
+      </div>
+      <div id="pageToolError" role="alert"></div>
+      <footer>
+        <button type="button" id="cancelPageTool">Cancel</button
+        ><button id="runPageTool" type="submit">Extract</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="mergeDialog" class="toolDialog" aria-labelledby="mergeTitle">
+    <form id="mergeForm">
+      <h2 id="mergeTitle">Merge files</h2>
+      <p>
+        Add PDFs and images, put them in order, and merge them into one new PDF.
+      </p>
+      <ol id="mergeList"></ol>
+      <p id="mergeEmpty">No files yet.</p>
+      <input
+        hidden
+        id="mergeInput"
+        type="file"
+        multiple
+        accept="application/pdf,image/png,image/jpeg"
+      />
+      <button type="button" id="addMergeFiles">Add PDFs or images</button>
+      <div id="mergeError" role="alert"></div>
+      <footer>
+        <button type="button" id="cancelMerge">Cancel</button
+        ><button id="runMerge" type="submit" disabled>Merge</button>
+      </footer>
+    </form>
+  </dialog>
   <div hidden>
+    <button id="extract">Extract pages</button>
+    <button id="splitFiles">Split PDF</button>
+    <button id="mergeFiles">Merge files</button>
     <button id="toWord" data-convert="docx">Convert to Word</button>
     <button id="toExcel" data-convert="xlsx">Convert to Excel</button>
     <button id="toJpg" data-convert="jpg">Convert to JPG</button>

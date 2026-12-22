@@ -16,7 +16,7 @@ try {
     p.locator(`#menu${menu} button`, { hasText: name });
   await open("File");
   assert(await item("File", "Save PDF").isDisabled());
-  assert(await item("File", "Merge").isDisabled());
+  assert(await item("File", "Merge PDF or image").isDisabled());
   const [chooser] = await Promise.all([
     p.waitForEvent("filechooser"),
     item("File", "Open PDF").click(),
@@ -46,7 +46,7 @@ try {
   await open("File");
   const [merge] = await Promise.all([
     p.waitForEvent("filechooser"),
-    item("File", "Merge").click(),
+    item("File", "Merge PDF or image").click(),
   ]);
   await merge.setFiles([
     { name: "a.png", mimeType: "image/png", buffer: await image("image/png") },

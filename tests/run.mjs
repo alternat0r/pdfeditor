@@ -9,5 +9,6 @@ for (const name of [
   "install",
   "password",
   "menu",
+  "pages",
 ])
   await import(`./${name}.mjs`);

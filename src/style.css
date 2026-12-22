@@ -2111,3 +2111,105 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
     margin-right: auto;
   }
 }
+.toolDialog {
+  width: min(460px, 94vw);
+  max-height: 92dvh;
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 22px;
+}
+.toolDialog::backdrop {
+  background: #07181e88;
+}
+.toolDialog form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.toolDialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.toolDialog p {
+  font-size: 14px;
+}
+.toolDialog label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.toolDialog :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  cursor: text;
+  font-weight: 500;
+}
+.toolDialog select {
+  cursor: pointer;
+}
+.toolFields {
+  display: grid;
+  gap: 10px;
+}
+.toolDialog:not([data-kind="extract"]) [data-only="extract"],
+.toolDialog:not([data-kind="split"]) [data-only="split"] {
+  display: none;
+}
+#pageToolError,
+#mergeError {
+  color: var(--danger);
+}
+#pageToolError:empty,
+#mergeError:empty {
+  display: none;
+}
+.toolDialog footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#runPageTool,
+#runMerge {
+  background: var(--accent);
+  color: var(--on);
+}
+#mergeList {
+  list-style: none;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 40dvh;
+  overflow: auto;
+}
+#mergeList li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+#mergeList li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#mergeList li small {
+  white-space: nowrap;
+  margin-right: 4px;
+}
+#mergeList li button {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 4px;
+  background: var(--paper);
+  border-color: var(--edge);
+}

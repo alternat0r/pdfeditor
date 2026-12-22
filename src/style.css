@@ -1656,7 +1656,18 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
 /* Desktop: one toolbar row, with names under the tools used most. Commands that
    are only page management stay in the menus. */
 @media (min-width: 901px) and (pointer: fine) {
-  body #editor:not(.overview) :is(#blank, #find, #left, #right, #split) {
+  body
+    #editor:not(.overview)
+    :is(
+      #blank,
+      #find,
+      #left,
+      #right,
+      #split,
+      #extract,
+      #splitFiles,
+      #mergeFiles
+    ) {
     display: none;
   }
   body #editor:not(.overview) {
@@ -2212,4 +2223,34 @@ body:has(#editor:not([hidden])) header #menubar > button svg {
   padding: 4px;
   background: var(--paper);
   border-color: var(--edge);
+}
+.slogan {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+  margin: 4px 0 clamp(14px, 3vw, 26px);
+  padding-bottom: clamp(14px, 3vw, 24px);
+  border-bottom: 1px solid var(--edge);
+}
+.slogan b {
+  font-size: clamp(30px, 8.5vw, 58px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.slogan b span:nth-child(1) {
+  color: var(--accent);
+}
+.slogan b span:nth-child(2) {
+  color: var(--gold, #b98a22);
+}
+.slogan b span:nth-child(3) {
+  color: #e4566b;
+}
+:root[data-theme="dark"] .slogan b span:nth-child(3) {
+  color: #ff8fa0;
+}
+.slogan small {
+  font-size: clamp(13px, 2.4vw, 16px);
 }

@@ -292,9 +292,6 @@
     </form>
   </dialog>
   <div hidden>
-    <button id="extract">Extract pages</button>
-    <button id="splitFiles">Split PDF</button>
-    <button id="mergeFiles">Merge files</button>
     <button id="toWord" data-convert="docx">Convert to Word</button>
     <button id="toExcel" data-convert="xlsx">Convert to Excel</button>
     <button id="toJpg" data-convert="jpg">Convert to JPG</button>
@@ -359,6 +356,13 @@
   /><input hidden id="image" type="file" accept="image/png,image/jpeg" />
   <article id="welcome">
     <!--flora-->
+    <div class="slogan">
+      <b><span>Free,</span> <span>Offline,</span> <span>Privacy</span></b>
+      <small
+        >Edit PDFs right in your browser. Your files never leave your
+        device.</small
+      >
+    </div>
     <div class="homeHeading">
       <h1>Documents</h1>
       <button id="start">Open PDF files</button>
@@ -419,7 +423,10 @@
       ><button id="left">Move earlier</button
       ><button id="right">Move later</button><button id="rotate">Rotate</button
       ><button id="remove">Delete page</button
-      ><button id="split">Save this page</button>
+      ><button id="split">Save this page</button
+      ><button id="extract">Extract pages</button
+      ><button id="splitFiles">Split PDF</button
+      ><button id="mergeFiles">Merge several</button>
     </nav>
     <section id="editingTools">
       <button id="forms" data-mode="FormEdit">Forms</button>

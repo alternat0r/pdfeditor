@@ -225,8 +225,7 @@ async function call(config, method, body) {
 
 export function setupBackup({ recent, notify }) {
   let config = load(),
-    running = false,
-    saveTimer;
+    running = false;
   const dialog = $("backupDialog"),
     status = $("backupStatus"),
     fields = {
@@ -296,8 +295,7 @@ export function setupBackup({ recent, notify }) {
           ? Number(el.value)
           : el.value;
     show();
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(persist, 200);
+    persist();
   };
   $("pickFolder").onclick = async () => {
     try {

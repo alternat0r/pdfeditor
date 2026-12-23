@@ -19,6 +19,7 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 ## What you can do
 
 - Change existing text, or add text, notes, shapes, highlights and signatures
+- Compare two or three documents side by side, and close tabs with a right-click menu
 - Merge PDF, PNG and JPEG files, extract pages, split a PDF into several files, and reorder, rotate or delete pages
 - Convert to Word, Excel, JPG or text, and set a PDF password
 - Fill and create forms, and add clickable links
@@ -36,6 +37,8 @@ Edit text, add notes, sign documents by hand or combine PDFs in your browser. Yo
 | ![Five-page view](docs/images/five-pages.png)       | ![Dark mode](docs/images/dark-mode.png)              |
 | **Start page**                                      | **Merge, extract and split**                         |
 | ![Start page](docs/images/home.png)                 | ![Splitting a PDF](docs/images/split.png)            |
+| **Compare side by side**                            | **Tab menu**                                         |
+| ![Comparing documents](docs/images/compare.png)     | ![Tab menu](docs/images/tab-menu.png)                |
 
 ## Get started
 

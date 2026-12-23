@@ -430,7 +430,36 @@
       </footer>
     </form>
   </dialog>
+  <dialog id="compareDialog" aria-label="Compare documents side by side">
+    <div class="cmpBar">
+      <h2>Compare side by side</h2>
+      <label
+        >Documents
+        <select id="cmpCount">
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select></label
+      >
+      <label class="cmpSync"
+        ><input type="checkbox" id="cmpSync" checked /> Scroll together</label
+      >
+      <input
+        type="file"
+        id="cmpFiles"
+        hidden
+        multiple
+        accept="application/pdf,image/png,image/jpeg"
+      />
+      <button id="cmpOpen">Open files</button>
+      <button id="cmpClose">Close</button>
+    </div>
+    <p id="cmpHint" hidden>
+      Open at least two documents to compare them. Use Open files above.
+    </p>
+    <div id="cmpColumns"></div>
+  </dialog>
   <div hidden>
+    <button id="compare">Compare side by side</button>
     <button id="backup">Backup and restore</button>
     <button id="toWord" data-convert="docx">Convert to Word</button>
     <button id="toExcel" data-convert="xlsx">Convert to Excel</button>

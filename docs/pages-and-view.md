@@ -57,6 +57,19 @@ Click **5-page view** to see a group of pages. Use the arrows to move to the nex
 
 ![The 5-page view](images/five-pages.png)
 
+## Compare documents side by side
+
+Choose **View > Compare side by side** to see two or three documents next to each other. The current document is on the left. Each column has a menu to pick which open document it shows, and the **Documents** menu switches between two and three columns.
+
+![Three documents side by side](images/compare.png)
+
+- **Open files** adds more documents. Choose two or three at once and they fill the columns.
+- **Scroll together** moves all columns at the same time. Turn it off to scroll them separately.
+- Columns show each document's current pages, including edits you haven't saved. Nothing is changed by comparing.
+- On a narrow screen the columns scroll sideways.
+
+Press Esc or click **Close** to go back to editing.
+
 ## Full screen
 
 Choose **View > Full screen**, or press **F12**. Press F12 or Esc to leave. Some browsers keep F12 for their developer tools; use the menu or F11 there.

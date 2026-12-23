@@ -52,6 +52,17 @@ Open several files at once or drop them into the editor. Each PDF opens in its o
 
 A dot next to the file name means you have unsaved changes. **Save PDF** downloads only the current tab. Click the **×** next to a file name to close it.
 
+Right-click a tab (or press and hold on a touch screen) for more choices:
+
+![The tab menu](images/tab-menu.png)
+
+- **Close this only** closes that tab.
+- **Close all but this** keeps the tab you chose and closes the rest.
+- **Close tabs to the right** closes every tab after it.
+- **Close all** closes every tab and returns to the start page.
+
+If any of the tabs have unsaved changes, you're asked once before they are discarded. **Compare side by side** is in this menu too.
+
 ## Open a password-protected PDF
 
 Open the file as usual. If it needs a password, enter it and choose **Open PDF**. You can retry or cancel without closing your other tabs. The editor checks the password locally and does not save it in the recent files list.

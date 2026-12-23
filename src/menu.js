@@ -54,6 +54,7 @@ import {
   Scissors,
   FileOutput,
   ArchiveRestore,
+  Columns2,
 } from "lucide";
 const docs = "https://github.com/alternat0r/pdfeditor/blob/main/docs/README.md";
 const $ = (id) => document.getElementById(id);
@@ -104,6 +105,7 @@ const menus = [
       null,
       ["Page thumbnails", PanelLeft, "#togglePages", "doc"],
       ["5-page view", LayoutGrid, "#overview", "doc"],
+      ["Compare side by side…", Columns2, "#compare"],
       null,
       ["Light or dark mode", SunMoon, "#theme"],
       ["Full screen (F12)", Maximize, "#fullscreen"],

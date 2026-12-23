@@ -20,7 +20,18 @@ import { copyWithForms } from "./copy-forms.js";
 import { mountTextEditor } from "./native-text.js";
 import { setupFind } from "./find.js";
 import { setupLibrary } from "./library.js";
-import { createElement, FileText, Move, X, Trash2 } from "lucide";
+import {
+  createElement,
+  FileText,
+  Move,
+  X,
+  Trash2,
+  Columns2,
+  ArrowRightToLine,
+  CircleX,
+  Files,
+} from "lucide";
+import { setupCompare } from "./compare.js";
 import { setupRecent } from "./recent.js";
 import { setupUpdate } from "./update.js";
 import { setupShareApp } from "./share-app.js";
@@ -86,6 +97,10 @@ function newTab({ pages, protect, readOnly }) {
   button.onclick = () => activate(tab);
   close.onclick = () => closeTab(tab);
   row.append(button, close);
+  row.oncontextmenu = (e) => {
+    e.preventDefault();
+    showTabMenu(tab, e.clientX, e.clientY);
+  };
   $("tabs").append(row);
   tabs.push(tab);
   return Object.assign(tab, { row, button });
@@ -133,26 +148,109 @@ function activate(tab) {
   tab.row.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 const closeDialog = $("closeDialog");
-let closing;
+let closing = [];
 function closeTab(tab) {
-  if (!dirty(tab)) return removeTab(tab);
-  closing = tab;
+  closeTabs([tab]);
+}
+// Closes several tabs at once, asking first if any have unsaved changes.
+function closeTabs(targets) {
+  const unsaved = targets.filter(dirty);
+  if (!unsaved.length) return removeTabs(targets);
+  closing = targets;
   $("closeMessage").textContent =
-    `${tab.title} has changes you haven't saved. Closing it discards them.`;
+    unsaved.length === 1
+      ? `${unsaved[0].title} has changes you haven't saved. Closing it discards them.`
+      : `${unsaved.length} documents have changes you haven't saved (${unsaved
+          .map((t) => t.title)
+          .join(", ")}). Closing them discards the changes.`;
   closeDialog.showModal();
   $("keepTab").focus();
 }
 $("keepTab").onclick = () => closeDialog.close();
 $("discardTab").onclick = () => {
   closeDialog.close();
-  removeTab(closing);
+  removeTabs(closing);
 };
-function removeTab(tab) {
-  const i = tabs.indexOf(tab);
-  tabs.splice(i, 1);
-  tab.row.remove();
-  if (tab === active) activate(tabs[i] ?? tabs[i - 1]);
+function removeTabs(targets) {
+  const wasActive = targets.includes(active),
+    at = tabs.indexOf(active);
+  for (const tab of targets) {
+    const i = tabs.indexOf(tab);
+    if (i < 0) continue;
+    tabs.splice(i, 1);
+    tab.row.remove();
+  }
+  if (!wasActive) return;
+  activate(
+    tabs.slice(Math.min(at, tabs.length - 1))[0] ?? tabs[tabs.length - 1],
+  );
 }
+const removeTab = (tab) => removeTabs([tab]);
+// Right click (or long press) on a document tab.
+const tabMenu = document.createElement("div");
+tabMenu.id = "tabMenu";
+tabMenu.className = "menu";
+tabMenu.popover = "auto";
+tabMenu.setAttribute("role", "menu");
+tabMenu.setAttribute("aria-label", "Document tab");
+document.body.append(tabMenu);
+function showTabMenu(tab, x, y) {
+  const i = tabs.indexOf(tab),
+    others = tabs.filter((t) => t !== tab),
+    right = tabs.slice(i + 1),
+    items = [
+      ["Close this only", X, () => closeTabs([tab]), true],
+      ["Close all but this", CircleX, () => closeTabs(others), others.length],
+      [
+        "Close tabs to the right",
+        ArrowRightToLine,
+        () => closeTabs(right),
+        right.length,
+      ],
+      ["Close all", Files, () => closeTabs(tabs.slice()), tabs.length > 1],
+      null,
+      [
+        "Compare side by side…",
+        Columns2,
+        () => {
+          activate(tab);
+          $("compare").click();
+        },
+        true,
+      ],
+    ];
+  tabMenu.replaceChildren();
+  for (const item of items) {
+    if (!item) {
+      tabMenu.append(document.createElement("hr"));
+      continue;
+    }
+    const [text, mark, run, enabled] = item,
+      button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("role", "menuitem");
+    button.disabled = !enabled;
+    button.append(createElement(mark, { "aria-hidden": "true" }), text);
+    button.onclick = () => {
+      tabMenu.hidePopover();
+      run();
+    };
+    tabMenu.append(button);
+  }
+  tabMenu.showPopover();
+  tabMenu.style.left = Math.max(6, Math.min(innerWidth - 246, x)) + "px";
+  tabMenu.style.top =
+    Math.max(6, Math.min(innerHeight - tabMenu.offsetHeight - 6, y)) + "px";
+  tabMenu.querySelector("button:enabled")?.focus();
+}
+tabMenu.addEventListener("keydown", (e) => {
+  const buttons = [...tabMenu.querySelectorAll("button:enabled")],
+    at = buttons.indexOf(document.activeElement),
+    step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  buttons[(at + step + buttons.length) % buttons.length]?.focus();
+});
 const refreshDialog = $("refreshDialog");
 function hasDraft() {
   return !!document.querySelector(
@@ -1374,6 +1472,12 @@ setupTools({
   },
 });
 setupShareApp();
+setupCompare({
+  tabs,
+  active: () => active,
+  preview: (page, w, h, valid) => previewCanvas(page, w, h, valid),
+  open: (files) => open(files),
+});
 setupBackup({
   recent: {
     files: rememberFiles.files,

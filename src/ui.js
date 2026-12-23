@@ -2,6 +2,7 @@ import "./tooltips.js";
 import "./install.js";
 import {
   createElement,
+  Columns2,
   FilePenLine,
   LockKeyhole,
   MonitorDown,
@@ -171,6 +172,9 @@ for (const [selector, icon] of Object.entries({
   "#resetOrder": RotateCcw,
   "#shareApp": Heart,
   "#backup": ArchiveRestore,
+  "#compare": Columns2,
+  "#cmpOpen": FolderOpen,
+  "#cmpClose": X,
   "#pickFolder": FolderOpen,
   "#testTelegram": Send,
   "#restoreBackup": Upload,

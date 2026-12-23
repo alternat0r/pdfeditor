@@ -205,6 +205,31 @@ try {
   await shot(p, "backup");
   await p.click("#closeBackup");
 
+  // Several documents: the tab menu, then side by side.
+  await p.setInputFiles("#files", [
+    { ...file, name: "contract.pdf" },
+    { ...file, name: "contract-v2.pdf" },
+    { ...file, name: "appendix.pdf" },
+  ]);
+  await p.waitForSelector(".doc-tab:has-text('appendix.pdf')");
+  await p
+    .locator(".document", { hasText: "contract-v2.pdf" })
+    .click({ button: "right" });
+  await shot(p, "tab-menu");
+  await p.keyboard.press("Escape");
+  await p.click('#menubar > button:has-text("View")');
+  await p
+    .locator("#menuView button", { hasText: "Compare side by side" })
+    .click();
+  await p.waitForFunction(
+    () => document.querySelectorAll(".cmpPage canvas").length >= 3,
+  );
+  await shot(p, "compare");
+  await p.click("#cmpClose");
+  await p.click("#menubar > button:has-text('File')");
+  await p.keyboard.press("Escape");
+  p = await start();
+
   // The alert as it appears when a newer version has been downloaded.
   await p.evaluate(() => (document.getElementById("updateBar").hidden = false));
   await shot(p, "update");

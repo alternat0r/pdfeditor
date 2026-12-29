@@ -945,7 +945,8 @@ $("protectBadge").onclick = () => {
   if (!active.readOnly) $("protect").click();
 };
 // Where the page was scrolled, so an edit doesn't throw you back to the top.
-let shown = null;
+let shown = null,
+  picked = null; // The selected picture: { uid of its page, index in marks }
 async function render() {
   const id = ++version;
   const stage = $("stage"),
@@ -1184,7 +1185,8 @@ async function render() {
         reach = (14 * vp.width) / c.getBoundingClientRect().width;
       for (let i = page.marks.length - 1; i >= 0; i--) {
         const item = page.marks[i];
-        if (item.mode !== "Image") continue;
+        if (item.mode !== "Image" || picked?.uid !== page.uid || picked.i !== i)
+          continue;
         const matrix = toPage(item),
           box = imageBox(item);
         for (const [cx, cy] of [
@@ -1280,6 +1282,7 @@ async function render() {
           bottom = Math.max(a.y, b.y);
         if (pos.x < left || pos.x > right || pos.y < top || pos.y > bottom)
           continue;
+        if (item.mode === "Image") picked = { uid: page.uid, i };
         drag = {
           i,
           anchor: matrix.transformPoint(new DOMPoint(x, y)),
@@ -1301,6 +1304,10 @@ async function render() {
         c.setPointerCapture(e.pointerId);
         return true;
       }
+      if (!textOnly && picked) {
+        picked = null;
+        redraw();
+      }
     }
     const point = (e) => {
       const r = c.getBoundingClientRect();
@@ -1314,8 +1321,9 @@ async function render() {
         size = (9 * vp.width) / c.getBoundingClientRect().width;
       ctx.save();
       ctx.scale(c.width / vp.width, c.height / vp.height);
-      for (const item of marks) {
-        if (item.mode !== "Image") continue;
+      for (const [n, item] of marks.entries()) {
+        if (item.mode !== "Image" || picked?.uid !== page.uid || picked.i !== n)
+          continue;
         const matrix = toPage(item),
           box = imageBox(item),
           corners = [
@@ -1453,6 +1461,8 @@ async function render() {
             ];
           }
         }
+        if (mark.mode === "Image")
+          picked = { uid: page.uid, i: page.marks.length };
         commit();
         mark = null;
       }
@@ -1570,6 +1580,24 @@ function notify(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($("toast").hidden = true), 5000);
 }
+// Delete removes the picture you selected by clicking it.
+window.addEventListener("keydown", (e) => {
+  if (!["Delete", "Backspace"].includes(e.key) || !picked || mode !== "Move")
+    return;
+  if (
+    e.target.closest?.("input,textarea,select,[contenteditable],dialog[open]")
+  )
+    return;
+  const page = list[at];
+  if (page?.uid !== picked.uid || page.marks[picked.i]?.mode !== "Image") {
+    picked = null;
+    return;
+  }
+  e.preventDefault();
+  const i = picked.i;
+  picked = null;
+  update({ marks: page.marks.filter((_, n) => n !== i) });
+});
 const toggleFullscreen = () =>
   (document.fullscreenElement
     ? document.exitFullscreen()

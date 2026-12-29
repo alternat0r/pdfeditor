@@ -262,6 +262,16 @@ try {
       "page jumped to the top after moving the picture",
     );
   }
+  // Delete removes the selected picture, and undo brings it back.
+  const marksOn = () =>
+    p.evaluate(() => document.querySelector("#sheet") !== null);
+  await p.keyboard.press("Delete");
+  await p.waitForTimeout(500);
+  const gone = await frame();
+  assert(gone.x1 < 0, "handles remain after Delete");
+  await p.click("#undo");
+  await p.waitForTimeout(500);
+  assert(await marksOn());
   for (const kind of ["Signature", "Image"]) {
     await p.click("#recent" + kind);
     await p.click("#quickAsset .place");

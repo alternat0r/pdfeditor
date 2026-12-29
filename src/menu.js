@@ -108,7 +108,7 @@ const menus = [
       ["Compare side by side…", Columns2, "#compare"],
       null,
       ["Light or dark mode", SunMoon, "#theme"],
-      ["Full screen (F12)", Maximize, "#fullscreen"],
+      ["Full screen (F11)", Maximize, "#fullscreen"],
     ],
   ],
   [

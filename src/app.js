@@ -1566,11 +1566,6 @@ const toggleFullscreen = () =>
     : document.documentElement.requestFullscreen()
   )?.catch(() => notify("Full screen isn't available in this browser."));
 $("fullscreen").onclick = toggleFullscreen;
-window.addEventListener("keydown", (e) => {
-  if (e.key !== "F12" || e.repeat) return;
-  e.preventDefault();
-  toggleFullscreen();
-});
 setupTools({
   current: () => active,
   exportPdf,

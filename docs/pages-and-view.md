@@ -72,7 +72,7 @@ Press Esc or click **Close** to go back to editing.
 
 ## Full screen
 
-Choose **View > Full screen**, or press **F12**. Press F12 or Esc to leave. Some browsers keep F12 for their developer tools; use the menu or F11 there.
+Press **F11**, or choose **View > Full screen**. Press F11 or Esc to leave. F12 is left alone for your browser's developer tools.
 
 ## Zoom and dark mode
 

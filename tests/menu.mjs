@@ -289,8 +289,12 @@ try {
   assert.deepEqual(await names(), before);
   assert(await p.isHidden("#resetOrder"));
   await p.keyboard.press("F12");
+  await p.waitForTimeout(300);
+  assert(await p.evaluate(() => !document.fullscreenElement));
+  await open("View");
+  await item("View", "Full screen").click();
   await p.waitForFunction(() => document.fullscreenElement);
-  await p.keyboard.press("F12");
+  await p.evaluate(() => document.exitFullscreen());
   await p.waitForFunction(() => !document.fullscreenElement);
   assert.deepEqual(errors, []);
   console.log("Menu bar actions and PDF/image merge passed");

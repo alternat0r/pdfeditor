@@ -6,12 +6,10 @@ export function setupUpdate(refresh) {
   let registration,
     dismissed = false;
   const show = () => {
-    if (
-      !dismissed &&
-      registration?.waiting &&
-      navigator.serviceWorker.controller
-    )
-      $("updateBar").hidden = false;
+    if (!registration?.waiting || !navigator.serviceWorker.controller) return;
+    // The button by Install stays after "Later", so the update isn't forgotten.
+    $("updateTop").hidden = false;
+    if (!dismissed) $("updateBar").hidden = false;
   };
   const check = () => registration?.update().catch(() => {});
   navigator.serviceWorker
@@ -35,7 +33,7 @@ export function setupUpdate(refresh) {
     dismissed = true;
     $("updateBar").hidden = true;
   };
-  $("updateNow").onclick = () => {
+  $("updateNow").onclick = $("updateTop").onclick = () => {
     // Let the new version take over first, so offline use matches this page.
     const waiting = registration?.waiting;
     if (!waiting) return refresh();

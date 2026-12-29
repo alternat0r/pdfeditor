@@ -93,6 +93,7 @@ for (const [selector, icon] of Object.entries({
   "#passwordOpen": FolderOpen,
   "label[for=pdfPassword]": LockKeyhole,
   "#install": MonitorDown,
+  "#updateTop": RefreshCw,
   "#installApp": MonitorDown,
   "#shortcut": Download,
   "#closeInstall": X,

@@ -28,5 +28,6 @@ When you use the web version or the installed app, pdfeditor checks for a newer 
 
 - Click **Refresh** to update. If PDFs are open, you're asked first, because refreshing closes them. Save any changes before you continue.
 - Click **Later** to hide the bar until you next open the page.
+- A green **Update** button also appears in the top bar, next to **Install**. It stays after you click **Later**. Click it to refresh any time.
 
 The downloaded `pdfeditor.html` file never updates itself. Download it again from **File > Download offline app**.

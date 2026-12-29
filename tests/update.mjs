@@ -57,6 +57,7 @@ try {
     await p.locator("#updateBar").isHidden(),
     "Alert shown without an update",
   );
+  assert(await p.locator("#updateTop").isHidden());
 
   await publish();
   await p.waitForSelector("#updateBar:not([hidden])");
@@ -66,8 +67,15 @@ try {
       (await p.locator("header").boundingBox()).y,
     "The alert belongs above the navbar",
   );
+  assert(await p.locator("#updateTop").isVisible());
+  const top = await p.locator("#updateTop").boundingBox();
+  assert(top.y < 80, "The button belongs in the top bar");
   await p.click("#updateLater");
   assert(await p.locator("#updateBar").isHidden());
+  assert(
+    await p.locator("#updateTop").isVisible(),
+    "The button stays after Later",
+  );
 
   // With a PDF open, Refresh asks first.
   await controlled();

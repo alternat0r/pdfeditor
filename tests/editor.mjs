@@ -198,6 +198,47 @@ try {
     await p.mouse.move(box.x + 240, box.y + 140, { steps: 8 });
     await p.mouse.up();
   }
+  // A placed picture shows corner handles that resize it, keeping its shape.
+  const frame = async () => {
+    await p.waitForSelector("#sheet");
+    await p.waitForTimeout(400);
+    return p.evaluate(() => {
+      const c = document.querySelector("#sheet"),
+        d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data,
+        k = c.getBoundingClientRect().width / c.width;
+      let x0 = 1e9,
+        y0 = 1e9,
+        x1 = -1,
+        y1 = -1;
+      for (let i = 0; i < d.length; i += 4)
+        if (d[i] < 40 && d[i + 1] > 110 && d[i + 1] < 155 && d[i + 2] > 235) {
+          const x = (i / 4) % c.width,
+            y = Math.floor(i / 4 / c.width);
+          x0 = Math.min(x0, x);
+          y0 = Math.min(y0, y);
+          x1 = Math.max(x1, x);
+          y1 = Math.max(y1, y);
+        }
+      return { x0: x0 * k, y0: y0 * k, x1: x1 * k, y1: y1 * k };
+    });
+  };
+  const before = await frame();
+  assert(before.x1 > before.x0, "handles are drawn");
+  const sheet = await p.locator("#sheet").boundingBox();
+  await p.mouse.move(sheet.x + before.x1 - 3, sheet.y + before.y1 - 3);
+  await p.mouse.down();
+  await p.mouse.move(sheet.x + before.x1 + 47, sheet.y + before.y1 + 47, {
+    steps: 6,
+  });
+  await p.mouse.up();
+  const after = await frame();
+  const w0 = before.x1 - before.x0,
+    h0 = before.y1 - before.y0;
+  const w1 = after.x1 - after.x0,
+    h1 = after.y1 - after.y0;
+  assert(w1 > w0 + 20, `wider ${w0} -> ${w1}`);
+  assert(Math.abs(w1 / h1 - w0 / h0) < 0.08, "shape kept");
+  assert(Math.abs(after.x0 - before.x0) < 3, "opposite corner stays");
   for (const kind of ["Signature", "Image"]) {
     await p.click("#recent" + kind);
     await p.click("#quickAsset .place");

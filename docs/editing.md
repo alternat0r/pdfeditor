@@ -22,20 +22,21 @@ With **Add text** selected, click the text again to change it. Press Enter to ke
 
 Hover over a toolbar icon to see its name. On a small screen, swipe the toolbar sideways to see more tools.
 
-| Task                    | How to do it                                                                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Draw a signature        | Select **Pen / Sign** and draw on the page.                                                                                                             |
-| Highlight a passage     | Select **Highlight** and drag across the text.                                                                                                          |
-| Draw a shape            | Choose an ink color, click **Shapes**, then pick a rectangle, ellipse, line or arrow. Drag on the page to draw it.                                      |
-| Add a note              | Click **Annotate**, click the page and type a note. Press Enter to add it on a yellow background.                                                       |
-| Add a picture           | Click **Image**, choose a PNG or JPEG, then click the page or drag a box to set its size.                                                               |
-| Position new text       | Text starts in black. Drag the handle beside the text while typing, or press Enter and drag the text itself with **Add text** selected.                 |
-| Move text or a picture  | Select **Move text or image** and drag the item. This works for added text, notes, pictures and reused signatures.                                      |
-| Insert a blank page     | Click **Insert blank page** to add a page after the current one. It matches the current page's size and orientation.                                    |
-| Combine PDFs and images | Choose **File > Merge PDF or image** (or **Merge file**) to add PDF, PNG or JPEG files to the end of the current document. Each image becomes one page. |
-| Find a command          | The **File**, **Edit**, **View**, **Insert**, **Page** and **Help** menus list the available actions.                                                   |
-| Change the page order   | Choose a page, then click **Move earlier** or **Move later**.                                                                                           |
-| Save one page as a PDF  | Choose the page and click **Save this page**.                                                                                                           |
+| Task                    | How to do it                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Draw a signature        | Select **Pen / Sign** and draw on the page.                                                                                                                                           |
+| Highlight a passage     | Select **Highlight** and drag across the text.                                                                                                                                        |
+| Draw a shape            | Choose an ink color, click **Shapes**, then pick a rectangle, ellipse, line or arrow. Drag on the page to draw it.                                                                    |
+| Add a note              | Click **Annotate**, click the page and type a note. Press Enter to add it on a yellow background.                                                                                     |
+| Add a picture           | Click **Image**, choose a PNG or JPEG, then click the page or drag a box to set its size.                                                                                             |
+| Position new text       | Text starts in black. Drag the handle beside the text while typing, or press Enter and drag the text itself with **Add text** selected.                                               |
+| Move text or a picture  | Select **Move text or image** and drag the item. This works for added text, notes, pictures and reused signatures.                                                                    |
+| Resize a picture        | Select **Move text or image**. Square handles appear on the corners of each picture. Drag a corner to make it bigger or smaller; the opposite corner stays put and the shape is kept. |
+| Insert a blank page     | Click **Insert blank page** to add a page after the current one. It matches the current page's size and orientation.                                                                  |
+| Combine PDFs and images | Choose **File > Merge PDF or image** (or **Merge file**) to add PDF, PNG or JPEG files to the end of the current document. Each image becomes one page.                               |
+| Find a command          | The **File**, **Edit**, **View**, **Insert**, **Page** and **Help** menus list the available actions.                                                                                 |
+| Change the page order   | Choose a page, then click **Move earlier** or **Move later**.                                                                                                                         |
+| Save one page as a PDF  | Choose the page and click **Save this page**.                                                                                                                                         |
 
 You can also rotate or delete the selected page. Use **Undo** to reverse a change or **Redo** to put it back.
 

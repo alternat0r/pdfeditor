@@ -55,7 +55,8 @@ const rememberFiles = setupRecent(open);
 const rememberMark = setupLibrary(tabs, paint, (asset) => {
   picture = asset;
   select("Image");
-  $("hint").textContent = "Click to place or drag to resize";
+  $("hint").textContent =
+    "Click to place or drag to size · drag a corner later to resize";
 });
 let active,
   past = [],
@@ -1150,7 +1151,84 @@ async function render() {
       $("hint").textContent = "Enter or click away to add text · Esc to cancel";
     }
     let mark, drag;
+    // The picture's box in the space where it was drawn, keeping its shape.
+    const imageBox = (item) => {
+      const [x, y] = item.points[0],
+        [u, v] = item.points.at(-1),
+        scale = Math.min(
+          Math.abs(x - u) / item.picture.width,
+          Math.abs(y - v) / item.picture.height,
+        ),
+        left = Math.min(x, u),
+        top = Math.min(y, v);
+      return [
+        left,
+        top,
+        left + scale * item.picture.width,
+        top + scale * item.picture.height,
+      ];
+    };
+    const toPage = (item) =>
+      new DOMMatrix(vp.transform).multiply(new DOMMatrix(item.inverse));
+    // Dragging a corner of a picture resizes it from the opposite corner.
+    function startResize(e) {
+      const pos = new DOMPoint(...point(e)),
+        reach = (14 * vp.width) / c.getBoundingClientRect().width;
+      for (let i = page.marks.length - 1; i >= 0; i--) {
+        const item = page.marks[i];
+        if (item.mode !== "Image") continue;
+        const matrix = toPage(item),
+          box = imageBox(item);
+        for (const [cx, cy] of [
+          [0, 0],
+          [2, 0],
+          [0, 2],
+          [2, 2],
+        ]) {
+          const corner = matrix.transformPoint(
+            new DOMPoint(box[cx], box[cy + 1]),
+          );
+          if (Math.hypot(corner.x - pos.x, corner.y - pos.y) > reach) continue;
+          const fixed = [box[2 - cx], box[3 - cy]],
+            sx = cx ? 1 : -1,
+            sy = cy ? 1 : -1,
+            { width, height } = item.picture;
+          drag = {
+            i,
+            marks: page.marks.slice(),
+            move(event) {
+              const q = matrix
+                  .inverse()
+                  .transformPoint(new DOMPoint(...point(event))),
+                scale = Math.max(
+                  16 / Math.max(width, height),
+                  Math.min(
+                    Math.max(
+                      ((q.x - fixed[0]) * sx) / width,
+                      ((q.y - fixed[1]) * sy) / height,
+                    ),
+                    20,
+                  ),
+                ),
+                x = fixed[0] + sx * scale * width,
+                y = fixed[1] + sy * scale * height;
+              this.marks[i] = {
+                ...item,
+                points: [
+                  [fixed[0], fixed[1]],
+                  [x, y],
+                ],
+              };
+              this.moved = true;
+            },
+          };
+          c.setPointerCapture(e.pointerId);
+          return true;
+        }
+      }
+    }
     function startDrag(e, textOnly = false) {
+      if (!textOnly && startResize(e)) return true;
       const pos = new DOMPoint(...point(e));
       for (let i = page.marks.length - 1; i >= 0; i--) {
         const item = page.marks[i];
@@ -1223,9 +1301,48 @@ async function render() {
         ((e.clientY - r.top) * vp.height) / r.height,
       ];
     };
+    function handles(marks) {
+      const ctx = c.getContext("2d"),
+        size = (9 * vp.width) / c.getBoundingClientRect().width;
+      ctx.save();
+      ctx.scale(c.width / vp.width, c.height / vp.height);
+      for (const item of marks) {
+        if (item.mode !== "Image") continue;
+        const matrix = toPage(item),
+          box = imageBox(item),
+          corners = [
+            [box[0], box[1]],
+            [box[2], box[1]],
+            [box[0], box[3]],
+            [box[2], box[3]],
+          ].map((q) => matrix.transformPoint(new DOMPoint(...q)));
+        ctx.strokeStyle = "#0a84ff";
+        ctx.lineWidth = size / 6;
+        ctx.setLineDash([size / 2, size / 3]);
+        const [a, b, d, f] = corners;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(f.x, f.y);
+        ctx.lineTo(d.x, d.y);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fff";
+        for (const q of corners) {
+          ctx.beginPath();
+          ctx.rect(q.x - size / 2, q.y - size / 2, size, size);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
     function redraw() {
       c.getContext("2d").drawImage(base, 0, 0);
-      overlay(c, drag ? { marks: drag.marks } : page, vp, mark);
+      const shown = drag ? { marks: drag.marks } : page;
+      overlay(c, shown, vp, mark);
+      if (mode === "Move") handles(shown.marks);
       drawLinks(c.getContext("2d"), page, vp);
     }
     function commit() {

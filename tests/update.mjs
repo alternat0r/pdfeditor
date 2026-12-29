@@ -106,7 +106,7 @@ try {
     async () => !(await navigator.serviceWorker.getRegistration()).waiting,
   );
   assert.equal(await p.evaluate(() => window.beforeReload), undefined);
-  assert(await p.locator("#updateBar").isHidden());
+  await p.waitForSelector("#updateBar", { state: "hidden" });
   assert.deepEqual(errors, []);
   console.log("Update alert, later, refresh with and without open PDFs passed");
 } finally {

@@ -944,8 +944,15 @@ $("protectBadge").onclick = () => {
   showProtection(active);
   if (!active.readOnly) $("protect").click();
 };
+// Where the page was scrolled, so an edit doesn't throw you back to the top.
+let shown = null;
 async function render() {
   const id = ++version;
+  const stage = $("stage"),
+    keep =
+      shown?.tab === active && shown.at === at && !shown.grid
+        ? [stage.scrollLeft, stage.scrollTop]
+        : null;
   let page = list[at];
   $("msg").textContent = "";
   $("welcome").hidden = true;
@@ -973,6 +980,7 @@ async function render() {
       $(key).hidden = !grid;
     if (grid) {
       $("hint").textContent = "Choose a page to edit";
+      shown = { tab: active, at, grid: true };
       return await showGroup(id);
     }
     select(mode);
@@ -1456,6 +1464,8 @@ async function render() {
     };
     redraw();
     $("stage").append(paper);
+    shown = { tab: active, at, grid: false };
+    if (keep) stage.scrollTo(keep[0], keep[1]);
     if (mode === "Link")
       mountLinks(paper, page, vp, list, update, (index) => {
         at = index;

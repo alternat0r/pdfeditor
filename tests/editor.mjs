@@ -239,6 +239,29 @@ try {
   assert(w1 > w0 + 20, `wider ${w0} -> ${w1}`);
   assert(Math.abs(w1 / h1 - w0 / h0) < 0.08, "shape kept");
   assert(Math.abs(after.x0 - before.x0) < 3, "opposite corner stays");
+  // Editing keeps the page where it was scrolled.
+  const scrolled = await p.evaluate(() => {
+    const stage = document.querySelector("#stage");
+    stage.scrollTop = 60;
+    return stage.scrollTop;
+  });
+  assert(scrolled > 20, "the page can be scrolled in this test");
+  {
+    const here = await frame(),
+      box2 = await p.locator("#sheet").boundingBox();
+    const x = box2.x + (here.x0 + here.x1) / 2,
+      y = box2.y + (here.y0 + here.y1) / 2;
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(x + 30, y + 10, { steps: 5 });
+    await p.mouse.up();
+    await p.waitForTimeout(500);
+    assert(
+      (await p.evaluate(() => document.querySelector("#stage").scrollTop)) >
+        scrolled - 5,
+      "page jumped to the top after moving the picture",
+    );
+  }
   for (const kind of ["Signature", "Image"]) {
     await p.click("#recent" + kind);
     await p.click("#quickAsset .place");

@@ -224,6 +224,25 @@ try {
   };
   const before = await frame();
   assert(before.x1 > before.x0, "handles are drawn");
+  // Each corner handle shows its own resize cursor.
+  const at0 = await p.locator("#sheet").boundingBox();
+  for (const [x, y, cursor] of [
+    [before.x0 + 4, before.y0 + 4, "nwse-resize"],
+    [before.x1 - 4, before.y0 + 4, "nesw-resize"],
+    [before.x0 + 4, before.y1 - 4, "nesw-resize"],
+    [before.x1 - 4, before.y1 - 4, "nwse-resize"],
+  ]) {
+    await p.mouse.move(at0.x + x, at0.y + y, { steps: 3 });
+    assert.equal(
+      await p.evaluate(() => document.querySelector("#sheet").style.cursor),
+      cursor,
+    );
+  }
+  await p.mouse.move(at0.x + 2, at0.y + 2, { steps: 3 });
+  assert.equal(
+    await p.evaluate(() => document.querySelector("#sheet").style.cursor),
+    "",
+  );
   const sheet = await p.locator("#sheet").boundingBox();
   await p.mouse.move(sheet.x + before.x1 - 3, sheet.y + before.y1 - 3);
   await p.mouse.down();

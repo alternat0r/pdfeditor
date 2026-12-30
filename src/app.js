@@ -1237,6 +1237,34 @@ async function render() {
         }
       }
     }
+    // Over a corner handle the pointer shows which way that corner resizes.
+    function handleCursor(e) {
+      if (mode !== "Move" || picked?.uid !== page.uid) return "";
+      const item = page.marks[picked.i];
+      if (item?.mode !== "Image") return "";
+      const pos = new DOMPoint(...point(e)),
+        reach = (14 * vp.width) / c.getBoundingClientRect().width,
+        matrix = toPage(item),
+        box = imageBox(item),
+        middle = matrix.transformPoint(
+          new DOMPoint((box[0] + box[2]) / 2, (box[1] + box[3]) / 2),
+        );
+      for (const [cx, cy] of [
+        [0, 0],
+        [2, 0],
+        [0, 2],
+        [2, 2],
+      ]) {
+        const corner = matrix.transformPoint(
+          new DOMPoint(box[cx], box[cy + 1]),
+        );
+        if (Math.hypot(corner.x - pos.x, corner.y - pos.y) <= reach)
+          return (corner.x - middle.x) * (corner.y - middle.y) > 0
+            ? "nwse-resize"
+            : "nesw-resize";
+      }
+      return "";
+    }
     function startDrag(e, textOnly = false) {
       if (!textOnly && startResize(e)) return true;
       const pos = new DOMPoint(...point(e));
@@ -1417,6 +1445,8 @@ async function render() {
       } else c.setPointerCapture(e.pointerId);
     };
     c.onpointermove = (e) => {
+      if (!drag && !mark && e.pointerType === "mouse")
+        c.style.cursor = handleCursor(e);
       if (drag && e.isPrimary) {
         drag.move(e);
         redraw();
